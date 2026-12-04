@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint HTML, CSS, JS and links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
+  shellcheck:
+    name: Check shell scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck run_coophero_docker.sh
+
+  docker:
+    name: Build and smoke-test Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t coophero-site:ci .
+      - name: Start container
+        run: docker run -d --name coophero-ci -p 8080:80 coophero-site:ci
+      - name: Check the site responds
+        run: |
+          for i in $(seq 1 20); do
+            curl -fsS http://localhost:8080/ >/dev/null && break
+            sleep 1
+          done
+          curl -fsS http://localhost:8080/ | grep -q "<title>"
+          curl -fsS -o /dev/null http://localhost:8080/assets/css/style.css
+          curl -fsS -o /dev/null http://localhost:8080/assets/js/main.js
+          echo "Site, CSS and JS all served OK"
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs coophero-ci
