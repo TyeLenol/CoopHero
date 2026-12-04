@@ -1,108 +1,10 @@
-// Dashboard: sign-in guard, account menu, Live/Data switch, cameras and alerts.
+// Overview page: Live/Data switch, house + camera switcher, alerts, data view.
+// Sign-in, account menu and toast live in shell.js; camera helpers in cameras.js.
 (function () {
-  const { client, configured, requireSession } = window.CoopAuth;
-  const data = window.COOPHERO_DEMO;
-
-  if (!configured || !client) {
-    window.location.replace('login.html');
-    return;
-  }
-
-  const $ = (id) => document.getElementById(id);
-  const el = (tag, className, text) => {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-  };
-
-  // ---------- Auth ----------
-  let leaving = false;
-  function toLogin() {
-    if (leaving) return;
-    leaving = true;
-    window.location.replace('login.html');
-  }
-
-  client.auth.onAuthStateChange((event) => {
-    if (event === 'SIGNED_OUT') toLogin();
-  });
-
-  requireSession().then((session) => {
-    if (!session) return;
-    const email = session.user.email || '';
-    $('account-button').textContent = email.charAt(0).toUpperCase() || '?';
-    $('account-button').setAttribute('aria-label', 'Account: ' + email);
-    $('menu-email').textContent = email;
-    document.body.hidden = false;
-  });
-
-  // ---------- Toast ----------
-  let toastTimer;
-  function toast(message) {
-    const t = $('toast');
-    t.textContent = message;
-    t.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      t.hidden = true;
-    }, 2400);
-  }
-
-  // ---------- Account menu ----------
-  const menuButton = $('account-button');
-  const menu = $('account-menu');
-  const items = () => [...menu.querySelectorAll('[role="menuitem"]')];
-
-  function openMenu() {
-    menu.hidden = false;
-    menuButton.setAttribute('aria-expanded', 'true');
-    items()[0].focus();
-  }
-
-  function closeMenu(returnFocus) {
-    if (menu.hidden) return;
-    menu.hidden = true;
-    menuButton.setAttribute('aria-expanded', 'false');
-    if (returnFocus) menuButton.focus();
-  }
-
-  menuButton.addEventListener('click', () => {
-    if (menu.hidden) openMenu();
-    else closeMenu(true);
-  });
-
-  document.addEventListener('click', (e) => {
-    if (!menu.contains(e.target) && e.target !== menuButton) closeMenu(false);
-  });
-
-  menu.addEventListener('keydown', (e) => {
-    const list = items();
-    const i = list.indexOf(document.activeElement);
-    if (e.key === 'Escape') closeMenu(true);
-    else if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      list[(i + 1) % list.length].focus();
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      list[(i - 1 + list.length) % list.length].focus();
-    } else if (e.key === 'Tab') closeMenu(false);
-  });
-
-  menu.addEventListener('click', async (e) => {
-    const action = e.target.closest('[data-action]')?.dataset.action;
-    if (action === 'settings') {
-      closeMenu(true);
-      toast('Account settings are coming soon.');
-    } else if (action === 'sign-out') {
-      await client.auth.signOut();
-      toLogin();
-    }
-  });
-
-  document.querySelectorAll('[aria-disabled="true"]').forEach((link) => {
-    link.addEventListener('click', () => toast(link.textContent.trim() + ' is coming soon.'));
-  });
+  const { $, el, ok } = window.CoopShell;
+  const cams = window.CoopCams;
+  const data = cams.data;
+  if (!ok) return;
 
   // ---------- Header ----------
   const hour = new Date().getHours();
@@ -125,6 +27,8 @@
       tabs[key].tabIndex = on ? 0 : -1;
       panels[key].hidden = !on;
     });
+    $('main-title').hidden = name !== 'live';
+    $('data-title').hidden = name !== 'data';
     if (focus) tabs[name].focus();
     try {
       localStorage.setItem('coophero:view', name);
@@ -150,59 +54,30 @@
   }
   setView(savedView);
 
-  // ---------- Cameras ----------
-  const rank = { ok: 0, watch: 1, alert: 2 };
-  const worst = (birds) =>
-    birds.reduce((w, b) => (rank[b.status] > rank[w] ? b.status : w), 'ok');
-  let currentCam = data.cameras[0].id;
+  // ---------- Camera view ----------
+  // Default to the camera with the most urgent open alert.
+  const firstAlertCam = open.find((a) => a.severity === 'high')?.camera || open[0]?.camera;
+  let focusBird = null;
 
-  function clock() {
-    return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  }
-
-  function renderCameraChips() {
-    const wrap = $('cam-switch');
-    wrap.textContent = '';
-    data.cameras.forEach((cam) => {
-      const chip = el('button', 'chip');
-      chip.type = 'button';
-      chip.setAttribute('aria-pressed', String(cam.id === currentCam));
-      const pip = el('span', 'pip ' + worst(data.birds[cam.id] || []));
-      pip.setAttribute('aria-hidden', 'true');
-      chip.append(pip, document.createTextNode(`${cam.house.replace('House ', '')} · ${cam.name.replace('Camera ', 'Cam ')}`));
-      chip.title = `${cam.house} · ${cam.name}`;
-      chip.addEventListener('click', () => showCamera(cam.id));
-      wrap.append(chip);
-    });
-  }
-
-  function showCamera(camId, focusBird) {
-    currentCam = camId;
-    const cam = data.cameras.find((c) => c.id === camId);
-    const birds = data.birds[camId] || [];
+  function showCamera(camId) {
+    const cam = cams.find(camId);
     $('main-title').textContent = `${cam.house} · ${cam.name}`;
-    $('stage-caption').textContent = `${cam.house} · ${cam.name} · ${clock()}`;
-    $('stage').setAttribute(
-      'aria-label',
-      `${cam.house} ${cam.name}: ${birds.length} birds detected, ` +
-        `${birds.filter((b) => b.status !== 'ok').length} flagged`
-    );
-
-    const boxes = $('boxes');
-    boxes.textContent = '';
-    birds.forEach((b) => {
-      const box = el('div', 'bird ' + b.status);
-      box.style.left = b.x + '%';
-      box.style.top = b.y + '%';
-      box.style.width = b.w + '%';
-      box.style.height = b.h + '%';
-      box.append(el('span', '', `#${String(b.id).padStart(2, '0')} · ${b.label}`));
-      if (b.x + b.w > 70) box.classList.add('edge-right'); // keep the label inside the frame
-      if (b.id === focusBird) box.classList.add('focus');
-      boxes.append(box);
-    });
-    renderCameraChips();
+    $('stage-caption').textContent = `${cam.house} · ${cam.name} · ${cams.clock()}`;
+    $('stage').setAttribute('aria-label', `${cam.house} ${cam.name}: ${cams.summary(camId)}`);
+    $('open-live').href = 'live.html?cam=' + encodeURIComponent(camId);
+    cams.drawBirds($('boxes'), camId, { focusBird });
   }
+
+  const picker = cams.picker({
+    houseEl: $('house-switch'),
+    cameraEl: $('cam-switch'),
+    current: cams.initialCamera(firstAlertCam),
+    onChange: (camId) => {
+      focusBird = null;
+      renderAlerts();
+      showCamera(camId);
+    },
+  });
 
   // ---------- Alerts ----------
   const icon = { high: '!', medium: '!', resolved: '✓' };
@@ -234,7 +109,9 @@
 
       btn.addEventListener('click', () => {
         setView('live');
-        showCamera(a.camera, a.bird);
+        focusBird = a.bird;
+        picker.set(a.camera);
+        showCamera(a.camera);
         renderAlerts(a.id);
         if (window.matchMedia('(width <= 1100px)').matches) {
           $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -313,13 +190,13 @@
     });
   }
 
-  showCamera(currentCam);
+  showCamera(picker.get());
   renderAlerts();
   renderStats();
   renderChart();
   renderHouses();
   setInterval(() => {
-    const cam = data.cameras.find((c) => c.id === currentCam);
-    $('stage-caption').textContent = `${cam.house} · ${cam.name} · ${clock()}`;
+    const cam = cams.find(picker.get());
+    $('stage-caption').textContent = `${cam.house} · ${cam.name} · ${cams.clock()}`;
   }, 30000);
 })();

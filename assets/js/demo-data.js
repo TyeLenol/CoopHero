@@ -2,10 +2,14 @@
 // (same shape), e.g. a JSON file written by the YOLO tracking script.
 window.COOPHERO_DEMO = {
   cameras: [
-    { id: 'A2', house: 'House A', name: 'Camera 2' },
     { id: 'A1', house: 'House A', name: 'Camera 1' },
+    { id: 'A2', house: 'House A', name: 'Camera 2' },
     { id: 'B1', house: 'House B', name: 'Camera 1' },
     { id: 'B2', house: 'House B', name: 'Camera 2' },
+    { id: 'C1', house: 'House C', name: 'Camera 1' },
+    { id: 'C2', house: 'House C', name: 'Camera 2' },
+    { id: 'D1', house: 'House D', name: 'Camera 1' },
+    { id: 'D2', house: 'House D', name: 'Camera 2' },
   ],
 
   // Birds currently visible per camera. x, y, w, h are % of the frame.
@@ -34,6 +38,23 @@ window.COOPHERO_DEMO = {
       { id: 71, x: 35, y: 35, w: 10, h: 17, status: 'ok', label: 'active' },
       { id: 75, x: 60, y: 58, w: 10, h: 17, status: 'ok', label: 'active' },
     ],
+    C1: [
+      { id: 81, x: 16, y: 34, w: 9, h: 16, status: 'ok', label: 'active' },
+      { id: 84, x: 40, y: 60, w: 10, h: 17, status: 'ok', label: 'feeding' },
+      { id: 88, x: 64, y: 36, w: 9, h: 16, status: 'ok', label: 'active' },
+    ],
+    C2: [
+      { id: 92, x: 26, y: 48, w: 10, h: 17, status: 'ok', label: 'active' },
+      { id: 95, x: 55, y: 30, w: 9, h: 16, status: 'ok', label: 'drinking' },
+    ],
+    D1: [
+      { id: 102, x: 22, y: 56, w: 10, h: 17, status: 'ok', label: 'active' },
+      { id: 104, x: 50, y: 40, w: 9, h: 16, status: 'ok', label: 'active' },
+      { id: 109, x: 74, y: 58, w: 10, h: 17, status: 'ok', label: 'feeding' },
+    ],
+    D2: [
+      { id: 111, x: 38, y: 42, w: 10, h: 17, status: 'ok', label: 'active' },
+    ],
   },
 
   // severity: high | medium | resolved
@@ -45,7 +66,7 @@ window.COOPHERO_DEMO = {
   ],
 
   stats: [
-    { label: 'Birds tracked', value: '1,248', note: 'Across 4 cameras', trend: 'good' },
+    { label: 'Birds tracked', value: '1,248', note: 'Across 8 cameras', trend: 'good' },
     { label: 'Open alerts', value: '3', note: '1 high since 14:30', trend: 'bad' },
     { label: 'Flock activity', value: '86%', note: '+2% vs yesterday', trend: 'good' },
     { label: 'Avg response time', value: '12m', note: '4m faster than last week', trend: 'good' },

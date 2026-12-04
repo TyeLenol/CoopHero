@@ -25,9 +25,9 @@
 
       <nav class="nav-links" aria-label="Main">
         <a href="dashboard.html" aria-current="page">Overview</a>
-        <a title="Coming soon" aria-disabled="true">Live</a>
-        <a title="Coming soon" aria-disabled="true">Alerts</a>
+        <a href="live.html">Live</a>
         <a title="Coming soon" aria-disabled="true">Houses</a>
+        <a title="Coming soon" aria-disabled="true">Alerts</a>
         <a title="Coming soon" aria-disabled="true">Reports</a>
         <a title="Coming soon" aria-disabled="true">Settings</a>
       </nav>
@@ -65,9 +65,10 @@
       </div>
 
       <div class="layout">
-        <section class="card main-card" aria-labelledby="main-title">
+        <section class="card main-card" aria-label="Farm view">
           <div class="card-head">
             <h2 id="main-title">House A &middot; Camera 2</h2>
+            <h2 id="data-title" hidden>Farm at a glance</h2>
             <div class="segmented" role="tablist" aria-label="View">
               <button id="tab-live" type="button" role="tab" aria-selected="true" aria-controls="panel-live">
                 Live feed
@@ -85,15 +86,16 @@
               <span class="live-badge">LIVE</span>
               <span class="demo-badge">Demo footage</span>
               <span id="stage-caption" class="stage-caption"></span>
-            </div>
-            <div class="cam-row">
-              <span class="cam-label">Cameras</span>
-              <div id="cam-switch" class="chips" role="group" aria-label="Choose camera"></div>
-              <div class="legend" aria-hidden="true">
+              <div class="legend stage-legend" aria-hidden="true">
                 <span><i class="sw ok"></i>Normal</span>
                 <span><i class="sw watch"></i>Watch</span>
                 <span><i class="sw alert"></i>Alert</span>
               </div>
+            </div>
+            <div class="cam-row">
+              <div id="house-switch" class="seg" role="group" aria-label="Choose house"></div>
+              <div id="cam-switch" class="chips" role="group" aria-label="Choose camera"></div>
+              <a id="open-live" class="text-link open-live" href="live.html">Open in Live &rarr;</a>
             </div>
           </div>
 
@@ -127,7 +129,9 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
     <script src="assets/js/config.js"></script>
     <script src="assets/js/auth.js"></script>
+    <script src="assets/js/shell.js"></script>
     <script src="assets/js/demo-data.js"></script>
+    <script src="assets/js/cameras.js"></script>
     <script src="assets/js/dashboard.js"></script>
   </body>
 </html>
