@@ -4,37 +4,130 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#f4f6f3" />
+    <title>Overview | CoopHero</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="assets/css/auth.css" />
-    <title>Dashboard | CoopHero</title>
+    <link rel="stylesheet" href="assets/css/dashboard.css" />
   </head>
-  <body class="app-page" hidden>
-    <header class="app-bar">
-        <a class="brand" href="index.html" aria-label="CoopHero home">
-          <span class="brand-mark" aria-hidden="true">CH</span>
-          <span class="brand-text">CoopHero</span>
-        </a>
+  <body hidden>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <a class="brand" href="dashboard.html" aria-label="CoopHero overview">
+        <span class="brand-mark" aria-hidden="true">CH</span>
+        <span class="brand-text">CoopHero</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main">
+        <a href="dashboard.html" aria-current="page">Overview</a>
+        <a title="Coming soon" aria-disabled="true">Live</a>
+        <a title="Coming soon" aria-disabled="true">Alerts</a>
+        <a title="Coming soon" aria-disabled="true">Houses</a>
+        <a title="Coming soon" aria-disabled="true">Reports</a>
+        <a title="Coming soon" aria-disabled="true">Settings</a>
+      </nav>
+
       <div class="account">
-        <span id="user-email" class="account-email"></span>
-        <span id="avatar" class="avatar" aria-hidden="true"></span>
-        <button id="sign-out" type="button" class="btn-outline">Sign out</button>
+        <button
+          id="account-button"
+          class="avatar"
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="account-menu"
+          aria-label="Account"
+        ></button>
+        <div id="account-menu" class="menu" role="menu" aria-labelledby="account-button" hidden>
+          <div class="menu-head">
+            <span class="menu-label">Signed in as</span>
+            <span id="menu-email" class="menu-email"></span>
+          </div>
+          <button type="button" class="menu-item" role="menuitem" data-action="settings">
+            Account settings
+          </button>
+          <div class="menu-divider" role="separator"></div>
+          <button type="button" class="menu-item danger" role="menuitem" data-action="sign-out">
+            Sign out
+          </button>
+        </div>
       </div>
     </header>
 
-    <main class="app-main">
-      <h1>Welcome back</h1>
-      <p class="subtitle">Your flock dashboard is coming soon: video, alerts and trends will live here.</p>
+    <main id="main" class="wrap">
+      <div class="page-head">
+        <h1 id="greeting">Good afternoon</h1>
+        <p id="summary" class="sub"></p>
+      </div>
+
+      <div class="layout">
+        <section class="card main-card" aria-labelledby="main-title">
+          <div class="card-head">
+            <h2 id="main-title">House A &middot; Camera 2</h2>
+            <div class="segmented" role="tablist" aria-label="View">
+              <button id="tab-live" type="button" role="tab" aria-selected="true" aria-controls="panel-live">
+                Live feed
+              </button>
+              <button id="tab-data" type="button" role="tab" aria-selected="false" aria-controls="panel-data" tabindex="-1">
+                Data
+              </button>
+            </div>
+          </div>
+
+          <div id="panel-live" role="tabpanel" aria-labelledby="tab-live">
+            <div id="stage" class="stage" role="img" aria-label="Camera view with detected birds">
+              <div class="stage-floor" aria-hidden="true"></div>
+              <div id="boxes"></div>
+              <span class="live-badge">LIVE</span>
+              <span class="demo-badge">Demo footage</span>
+              <span id="stage-caption" class="stage-caption"></span>
+            </div>
+            <div class="cam-row">
+              <span class="cam-label">Cameras</span>
+              <div id="cam-switch" class="chips" role="group" aria-label="Choose camera"></div>
+              <div class="legend" aria-hidden="true">
+                <span><i class="sw ok"></i>Normal</span>
+                <span><i class="sw watch"></i>Watch</span>
+                <span><i class="sw alert"></i>Alert</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-data" role="tabpanel" aria-labelledby="tab-data" hidden>
+            <div id="stats" class="stats"></div>
+            <div class="data-grid">
+              <div class="sub-card chart-card">
+                <h3>Flock activity <span>last 24h</span></h3>
+                <svg id="activity-chart" class="chart" viewBox="0 0 480 140" preserveAspectRatio="none" role="img" aria-label="Flock activity over the last 24 hours"></svg>
+              </div>
+              <div class="sub-card">
+                <h3>Houses <span>activity today</span></h3>
+                <ul id="houses" class="houses"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="card alerts-card" aria-labelledby="alerts-title">
+          <div class="card-head">
+            <h2 id="alerts-title">Alerts <span id="alert-count" class="count"></span></h2>
+            <a class="text-link" title="Coming soon" aria-disabled="true">View all</a>
+          </div>
+          <ul id="alert-list" class="alert-list"></ul>
+        </aside>
+      </div>
     </main>
+
+    <div id="toast" class="toast" role="status" hidden></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
     <script src="assets/js/config.js"></script>
     <script src="assets/js/auth.js"></script>
+    <script src="assets/js/demo-data.js"></script>
     <script src="assets/js/dashboard.js"></script>
   </body>
 </html>
