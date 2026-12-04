@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f4f6f3" />
+    <title>Live | CoopHero</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/dashboard.css" />
+  </head>
+  <body hidden>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <a class="brand" href="dashboard.html" aria-label="CoopHero overview">
+        <span class="brand-mark" aria-hidden="true">CH</span>
+        <span class="brand-text">CoopHero</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main">
+        <a href="dashboard.html">Overview</a>
+        <a href="live.html" aria-current="page">Live</a>
+        <a title="Coming soon" aria-disabled="true">Houses</a>
+        <a title="Coming soon" aria-disabled="true">Alerts</a>
+        <a title="Coming soon" aria-disabled="true">Reports</a>
+        <a title="Coming soon" aria-disabled="true">Settings</a>
+      </nav>
+
+      <div class="account">
+        <button
+          id="account-button"
+          class="avatar"
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="account-menu"
+          aria-label="Account"
+        ></button>
+        <div id="account-menu" class="menu" role="menu" aria-labelledby="account-button" hidden>
+          <div class="menu-head">
+            <span class="menu-label">Signed in as</span>
+            <span id="menu-email" class="menu-email"></span>
+          </div>
+          <button type="button" class="menu-item" role="menuitem" data-action="settings">
+            Account settings
+          </button>
+          <div class="menu-divider" role="separator"></div>
+          <button type="button" class="menu-item danger" role="menuitem" data-action="sign-out">
+            Sign out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <div class="page-head">
+        <h1>Live</h1>
+        <p class="sub">Watch any camera. Boxes show the birds CoopHero is tracking.</p>
+      </div>
+
+      <section class="card live-card" aria-labelledby="cam-title">
+        <div class="live-toolbar">
+          <div id="house-switch" class="seg" role="group" aria-label="Choose house"></div>
+          <label class="switch">
+            <input id="toggle-boxes" type="checkbox" role="switch" checked />
+            <span class="switch-track" aria-hidden="true"></span>
+            Show detections
+          </label>
+        </div>
+
+        <div class="live-grid">
+          <div class="live-main">
+            <div id="stage" class="stage" role="img" aria-label="Camera view">
+              <div class="stage-floor" aria-hidden="true"></div>
+              <div id="boxes"></div>
+              <span class="live-badge">LIVE</span>
+              <span class="demo-badge">Demo footage</span>
+              <span id="stage-caption" class="stage-caption"></span>
+              <button id="fullscreen" class="stage-btn" type="button" aria-label="Full screen" title="Full screen">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="live-info">
+              <h2 id="cam-title">House A &middot; Camera 1</h2>
+              <p id="cam-summary" class="cam-summary"></p>
+              <div class="legend" aria-hidden="true">
+                <span><i class="sw ok"></i>Normal</span>
+                <span><i class="sw watch"></i>Watch</span>
+                <span><i class="sw alert"></i>Alert</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cam-list-wrap">
+            <h3 id="cam-list-title" class="cam-list-title">Cameras</h3>
+            <ul id="cam-list" class="cam-list" aria-labelledby="cam-list-title"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/shell.js"></script>
+    <script src="assets/js/demo-data.js"></script>
+    <script src="assets/js/cameras.js"></script>
+    <script src="assets/js/live.js"></script>
+  </body>
+</html>
