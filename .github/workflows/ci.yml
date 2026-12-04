@@ -51,6 +51,8 @@ jobs:
           curl -fsS -o /dev/null http://localhost:8080/assets/css/style.css
           curl -fsS -o /dev/null http://localhost:8080/assets/js/main.js
           curl -fsS http://localhost:8080/live.html | grep -q "Live | CoopHero"
+          curl -fsS http://localhost:8080/houses.html | grep -q "Houses | CoopHero"
+          curl -fsS http://localhost:8080/house.html | grep -q "House | CoopHero"
           echo "Site, CSS and JS all served OK"
       - name: Show container logs on failure
         if: failure()
