@@ -7,6 +7,9 @@ HOST_PORT="8080"
 CONTAINER_PORT="80"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# "dev" mode serves the files straight from this folder, so edits show up
+# on browser refresh without rebuilding. Usage: ./run_coophero_docker.sh dev
+MODE="${1:-}"
 USE_SUDO_DOCKER="0"
 
 docker_cmd() {
@@ -58,10 +61,17 @@ run_container() {
     docker_cmd rm -f "${CONTAINER_NAME}" >/dev/null
   fi
 
+  local extra_args=()
+  if [[ "${MODE}" == "dev" ]]; then
+    echo "Dev mode: serving files live from ${SCRIPT_DIR}"
+    extra_args=(-v "${SCRIPT_DIR}:/usr/share/nginx/html:ro")
+  fi
+
   echo "Starting container: ${CONTAINER_NAME}"
   docker_cmd run -d \
     --name "${CONTAINER_NAME}" \
     -p "${HOST_PORT}:${CONTAINER_PORT}" \
+    ${extra_args[@]+"${extra_args[@]}"} \
     "${IMAGE_NAME}" >/dev/null
 
   echo "CoopHero is live at: http://localhost:${HOST_PORT}"

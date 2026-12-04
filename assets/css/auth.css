@@ -1,0 +1,356 @@
+/* Minimal, Google-style screens for sign-in and the app shell. */
+:root {
+  --surface: #ffffff;
+  --page: #f0f4f9;
+  --ink: #1f1f1f;
+  --ink-soft: #444746;
+  --outline: #747775;
+  --outline-soft: #c4c7c5;
+  --primary: #1d7a47;
+  --primary-hover: #17663b;
+  --primary-soft: #e6f2ea;
+  --error: #b3261e;
+  --error-soft: #fce8e6;
+  --success: #146c2e;
+  --success-soft: #e6f4ea;
+  --focus: #1d7a47;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  font-family: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--page);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+a {
+  color: var(--primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Brand */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+.brand-text {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+/* Sign-in layout */
+.auth-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 448px;
+  background: var(--surface);
+  border-radius: 28px;
+  padding: 40px 36px 32px;
+}
+
+.auth-card h1 {
+  margin: 24px 0 4px;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.subtitle {
+  margin: 0 0 28px;
+  color: var(--ink-soft);
+  font-size: 16px;
+}
+
+.auth-footer {
+  margin-top: 20px;
+  font-size: 13px;
+}
+
+.auth-footer a {
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.auth-footer a:hover {
+  text-decoration: underline;
+}
+
+/* Outlined text field with floating label */
+.field {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.field input {
+  width: 100%;
+  height: 56px;
+  padding: 16px 15px 0;
+  border: 1px solid var(--outline);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  transition: border-color 120ms ease;
+}
+
+.field input:hover {
+  border-color: var(--ink);
+}
+
+.field input:focus {
+  outline: none;
+  border: 2px solid var(--primary);
+  padding-left: 14px;
+}
+
+.field label {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-soft);
+  font-size: 16px;
+  pointer-events: none;
+  transition:
+    top 120ms ease,
+    font-size 120ms ease,
+    color 120ms ease;
+}
+
+.field input:focus + label,
+.field input:not(:placeholder-shown) + label {
+  top: 14px;
+  font-size: 12px;
+}
+
+.field input:focus + label {
+  color: var(--primary);
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: -4px 0 8px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+
+/* Messages */
+.status,
+.notice {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.status[data-kind="error"] {
+  background: var(--error-soft);
+  color: var(--error);
+}
+
+.status[data-kind="success"] {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.notice {
+  margin: 20px 0 0;
+  background: #fef7e0;
+  color: #7a4f01;
+}
+
+.notice code {
+  font-size: 13px;
+}
+
+/* Buttons */
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.btn-primary,
+.btn-text,
+.btn-outline {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  height: 40px;
+  padding: 0 24px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.btn-primary {
+  border: 0;
+  background: var(--primary);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 20%);
+}
+
+.btn-primary:disabled {
+  background: #e3e3e3;
+  color: #9e9e9e;
+  cursor: not-allowed;
+}
+
+.btn-text {
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  padding: 0 12px;
+  margin-left: -12px;
+  text-decoration: none;
+}
+
+.btn-text:hover {
+  background: var(--primary-soft);
+}
+
+.btn-outline {
+  border: 1px solid var(--outline-soft);
+  background: var(--surface);
+  color: var(--primary);
+}
+
+.btn-outline:hover {
+  background: var(--primary-soft);
+}
+
+/* Signed-in app shell */
+.app-page {
+  background: var(--surface);
+}
+
+.app-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 20px;
+  border-bottom: 1px solid #e3e3e3;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.account-email {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.app-main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.app-main h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 400;
+}
+
+@media (width <= 520px) {
+  .auth-page {
+    background: var(--surface);
+  }
+
+  .auth-card {
+    padding: 24px 8px;
+  }
+
+  .account-email {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

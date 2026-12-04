@@ -4,10 +4,10 @@
   "version": "0.1.0",
   "description": "CoopHero landing site",
   "scripts": {
-    "lint:html": "html-validate index.html",
+    "lint:html": "html-validate \"*.html\"",
     "lint:css": "stylelint \"assets/css/**/*.css\"",
     "lint:js": "eslint \"assets/js/**/*.js\"",
-    "check:links": "node scripts/check-links.mjs index.html",
+    "check:links": "node scripts/check-links.mjs index.html login.html reset-password.html dashboard.html",
     "lint": "npm run lint:html && npm run lint:css && npm run lint:js && npm run check:links"
   },
   "devDependencies": {
