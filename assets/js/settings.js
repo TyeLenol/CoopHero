@@ -370,7 +370,20 @@
     toast('Settings reset to the defaults.');
   });
 
+  // Look: applies straight away through CoopTheme (theme.js).
+  const themeRadios = [...document.querySelectorAll('input[name="theme"]')];
+  function fillTheme() {
+    const now = window.CoopTheme ? window.CoopTheme.choice() : 'auto';
+    themeRadios.forEach((r) => { r.checked = r.value === now; });
+  }
+  themeRadios.forEach((r) => r.addEventListener('change', () => {
+    if (!r.checked || !window.CoopTheme) return;
+    window.CoopTheme.set(r.value);
+    toast(r.value === 'auto' ? 'Colours now match this device.' : `${r.value === 'dark' ? 'Dark' : 'Light'} colours on.`);
+  }));
+
   function fillAll() {
+    fillTheme();
     fillFarm();
     fillFlocks();
     fillLog();

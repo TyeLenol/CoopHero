@@ -12,7 +12,7 @@
   const A = window.CoopAlerts;
 
   const ALL = H.houses();
-  const TOTAL = '#1d211c'; // ink, as on the Overview
+  const TOTAL = 'var(--ink)'; // ink, as on the Overview
   const letter = (h) => h.replace(/^House /, '');
   const byLetter = (l) => ALL.find((h) => letter(h) === l);
   const isLayer = (h) => F.flock(h).type === 'layer';
@@ -191,8 +191,16 @@
       tb.append(tr);
     });
     t.append(thead, tb);
-    const wrap = el('div', 'rp-table-wrap');
+    const wrap = scroller(el('div', 'rp-table-wrap'), 'Daily log table');
     wrap.append(t);
+    return wrap;
+  }
+
+  // A table box that scrolls sideways on a phone: keyboard users can focus it and scroll with arrow keys.
+  function scroller(wrap, label) {
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('aria-label', label);
     return wrap;
   }
 
@@ -461,7 +469,7 @@
       tb.append(tr);
     });
     t.append(thead, tb);
-    const wrap = el('div', 'rp-table-wrap card-like');
+    const wrap = scroller(el('div', 'rp-table-wrap card-like'), 'Houses ranked');
     wrap.append(t);
     panel.append(wrap);
     if (['mortPct', 'feedG', 'waterK', 'lostPct'].includes(state.metric)) notes.unshift('Shown per bird, so houses of different sizes compare fairly.');
@@ -624,7 +632,7 @@
       tb.append(tr);
     });
     t.append(thead, tb);
-    const wrap = el('div', 'rp-table-wrap card-like');
+    const wrap = scroller(el('div', 'rp-table-wrap card-like'), 'Days by status and logging');
     wrap.append(t);
     panel.append(el('h2', 'rp-h2', `Days by status and logging, ${PHRASE[p]}`), wrap);
     panel.append(note('Status uses the same rules as the house pages: deaths, water, feed, heat, eggs and how much birds move, against what is normal for each house and flock age.'));

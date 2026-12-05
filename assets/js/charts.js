@@ -5,14 +5,14 @@
 // Exposes window.CoopCharts.
 (function () {
   const NS = 'http://www.w3.org/2000/svg';
-  const GRID = '#e2dccd';
-  const BASE = '#1d211c';
-  const BAND = '#e5ede2';
-  const REF = '#6f6e65';
+  const GRID = 'var(--grid)';
+  const BASE = 'var(--ink)';
+  const BAND = 'var(--band)';
+  const REF = 'var(--muted)';
 
   const svgEl = (tag, attrs = {}) => {
     const n = document.createElementNS(NS, tag);
-    Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+    Object.entries(attrs).forEach(([k, v]) => (typeof v === 'string' && v.startsWith('var(') ? n.style.setProperty(k, v) : n.setAttribute(k, v)));
     return n;
   };
   const el = (tag, cls, text) => {
@@ -234,7 +234,7 @@
           const node = k === segs.length - 1
             ? svgEl('path', { d: topRounded(bx, y1, bw, h, 4) })
             : svgEl('rect', { x: bx, y: y1, width: bw, height: h });
-          node.setAttribute('fill', g.s.color);
+          node.style.fill = g.s.color;
           svg.append(node);
         });
       }
@@ -256,7 +256,7 @@
           const lone = v != null && s.values[i - 1] == null && s.values[i + 1] == null;
           const lastI = s.values.findLastIndex((u) => u != null);
           if (lone || i === lastI) {
-            svg.append(svgEl('circle', { cx: x(i), cy: y(v), r: 4, fill: s.color, stroke: '#fffdf8', 'stroke-width': 2 }));
+            svg.append(svgEl('circle', { cx: x(i), cy: y(v), r: 4, fill: s.color, stroke: 'var(--white)', 'stroke-width': 2 }));
           }
         });
       });
@@ -284,12 +284,12 @@
     function show(i) {
       cur = Math.max(0, Math.min(n - 1, i));
       hover.textContent = '';
-      if (bars) hover.append(svgEl('rect', { x: left + slot * cur, y: top, width: slot, height: ph, fill: 'rgb(29 33 28 / 6%)' }));
+      if (bars) hover.append(svgEl('rect', { x: left + slot * cur, y: top, width: slot, height: ph, fill: 'var(--glass-hover)' }));
       else {
-        hover.append(svgEl('line', { x1: x(cur), x2: x(cur), y1: top, y2: top + ph, stroke: '#1d211c', 'stroke-width': 1, 'stroke-dasharray': '2 3' }));
+        hover.append(svgEl('line', { x1: x(cur), x2: x(cur), y1: top, y2: top + ph, stroke: 'var(--ink)', 'stroke-width': 1, 'stroke-dasharray': '2 3' }));
         shown.forEach((s) => {
           const v = s.values[cur];
-          if (v != null) hover.append(svgEl('circle', { cx: x(cur), cy: y(v), r: 4, fill: s.color, stroke: '#fffdf8', 'stroke-width': 2 }));
+          if (v != null) hover.append(svgEl('circle', { cx: x(cur), cy: y(v), r: 4, fill: s.color, stroke: 'var(--white)', 'stroke-width': 2 }));
         });
       }
       tip.textContent = '';
