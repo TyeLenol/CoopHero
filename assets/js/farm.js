@@ -12,8 +12,38 @@
 (function () {
   const data = window.COOPHERO_DEMO;
   const KEY = 'coophero:log';
-  const BAG_KG = 50;
-  const CRATE = 30;
+
+  // Farm settings from settings.html, kept in this browser. Anything not
+  // saved there uses these defaults.
+  const SETTINGS_KEY = 'coophero:settings';
+  const DEFAULTS = {
+    farm: { name: '', town: '', region: '' },
+    flocks: {}, // house -> { breed, placed, days }
+    log: { bagKg: 50, crate: 30, remind: '08:00', people: '' },
+    alerts: {
+      deaths: true, water: true, feed: true, heat: true, moving: true, offline: true, notLogged: true,
+      quietFrom: '', quietTo: '',
+    },
+    limits: {
+      waterWatch: 10, waterAct: 20, feedWatch: 10, feedAct: 20,
+      heatWatch: 32, heatAct: 35, hotWatch: 3, hotAct: 6, moveWatch: 15, moveAct: 30,
+    },
+  };
+  function settings() {
+    let saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+    } catch {
+      /* unreadable: use the defaults */
+    }
+    const out = {};
+    for (const k of Object.keys(DEFAULTS)) out[k] = { ...DEFAULTS[k], ...(saved[k] || {}) };
+    return out;
+  }
+  const SET = settings();
+  const LIM = SET.limits;
+  const BAG_KG = Number(SET.log.bagKg) || 50;
+  const CRATE = Number(SET.log.crate) || 30;
 
   // Approximate feed guide, g per bird per day.
   const BROILER_FEED = [[0, 12], [7, 35], [14, 75], [21, 115], [28, 155], [35, 185], [42, 210]];
@@ -62,21 +92,30 @@
   function flock(house) {
     const base = data.flocks[house];
     if (!base) return null;
+    const own = SET.flocks[house] || {};
     const f = { ...base, deaths: [...base.deaths], feed: [...base.feed], eggs: base.eggs && [...base.eggs] };
+    if (own.breed) f.breed = own.breed;
+    if (Number(own.placed) > 0) f.placed = Number(own.placed);
+    if (f.type !== 'layer' && Number(own.days) > 0) f.days = Number(own.days);
     const mine = loadLogs()[`${house}|${today()}`];
     if (mine) {
       const last = f.deaths.length - 1;
       f.deaths[last] = mine.deaths;
       f.feed[last] = mine.feed;
       if (f.eggs) f.eggs[last] = mine.eggs;
-      f.logged = { by: mine.by, at: mine.at };
+      if (mine.water != null) {
+        f.water = [...f.water];
+        f.water[last] = mine.water;
+        f.waterLogged = true;
+      }
+      f.logged = { by: mine.by, at: mine.at, problems: mine.problems || [], note: mine.note || '' };
     }
     return f;
   }
 
   function save(house, entry) {
     const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-    const logs = { ...loadLogs(), [`${house}|${today()}`]: { ...entry, by: 'you', at: now } };
+    const logs = { ...loadLogs(), [`${house}|${today()}`]: { ...entry, by: entry.by || 'you', at: now } };
     try {
       localStorage.setItem(KEY, JSON.stringify(logs));
     } catch {
@@ -146,9 +185,9 @@
     const w = f.water[last];
     const w3 = avg(f.water.slice(last - 3, last));
     const wOff = (100 * (w - w3)) / w3;
-    const ws = wOff <= -20 ? 'act' : wOff <= -10 ? 'watch' : 'ok';
+    const ws = wOff <= -LIM.waterAct ? 'act' : wOff <= -LIM.waterWatch ? 'watch' : 'ok';
     out.push({
-      key: 'water', label: 'Water today', source: 'sensor', series: f.water,
+      key: 'water', label: 'Water today', source: f.waterLogged ? 'log' : 'sensor', series: f.water,
       value: `${fmt(w)}\u00a0L`, status: ws,
       compare: Math.abs(wOff) < 5 ? 'same as usual' : `${pct(wOff)} vs usual`,
       says: ws === 'ok' ? '' : `Birds drank ${Math.abs(Math.round(wOff))}% less water than usual.`,
@@ -166,7 +205,7 @@
     } else {
       const g = (bags * BAG_KG * 1000) / aliveNow;
       const off = (100 * (g - guide)) / guide;
-      const s = off <= -20 ? 'act' : off <= -10 ? 'watch' : 'ok';
+      const s = off <= -LIM.feedAct ? 'act' : off <= -LIM.feedWatch ? 'watch' : 'ok';
       feed = {
         ...feed, value: `${bags}\u00a0bags`, status: s,
         compare: `${fmt(g)} g a bird (guide ${fmt(guide)})`,
@@ -178,7 +217,7 @@
     // Heat: the day's maximum and hours above 30 deg C.
     const t = f.tMax[last];
     const hot = f.hot[last];
-    const ts = t >= 35 || hot >= 6 ? 'act' : t >= 32 || hot >= 3 ? 'watch' : 'ok';
+    const ts = t >= LIM.heatAct || hot >= LIM.hotAct ? 'act' : t >= LIM.heatWatch || hot >= LIM.hotWatch ? 'watch' : 'ok';
     out.push({
       key: 'heat', label: 'Hottest today', source: 'sensor', series: f.tMax,
       value: `${t}\u00a0°C`, status: ts,
@@ -209,7 +248,7 @@
 
     // Activity: the camera's movement vs this house's usual for the hour.
     const a = f.activity;
-    const as = a <= -30 ? 'act' : a <= -15 ? 'watch' : 'ok';
+    const as = a <= -LIM.moveAct ? 'act' : a <= -LIM.moveWatch ? 'watch' : 'ok';
     out.push({
       key: 'activity', label: 'Birds moving', source: 'camera', series: null,
       value: Math.abs(a) < 10 ? 'Normal' : `${Math.abs(a)}%\u00a0${a < 0 ? 'less' : 'more'}`,
@@ -250,5 +289,6 @@
   window.CoopFarm = {
     flock, metrics, judge, worst, notLogged, totals, save, ageText, kindText, eggText, fmt,
     aliveSeries, guideFeed, guideLay, BAG_KG, CRATE,
+    settings, DEFAULTS, SETTINGS_KEY, LOG_KEY: KEY, SET,
   };
 })();

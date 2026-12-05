@@ -132,9 +132,10 @@
 
 /* ---------- Comparison table on houses.html ---------- */
 .h-farm {
-  margin: -8px 0 16px;
-  font-size: 17px;
-  font-weight: 600;
+  margin: -8px 0 0;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--ink);
+  font-size: 18px;
 }
 
 .h-table {
@@ -1162,5 +1163,978 @@
   .h-days td {
     padding-right: 6px;
     font-size: 14px;
+  }
+}
+
+/* ---------- Houses revamp: cards, house page, log window, logs ----------
+   Flat paper and ink, hairline rules, 3px corners. Red = bad, yellow =
+   warning, green = good; always with a word or shape as well. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hv-muted,
+.hv-meta {
+  color: var(--ink-soft);
+}
+
+.hv-meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.hv-missing {
+  color: var(--barn);
+  font-weight: 600;
+}
+
+.hv-act {
+  color: var(--barn);
+}
+
+.hv-kicker {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Houses list */
+.hv-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr));
+  gap: 0 48px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hv-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px 24px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hv-card-body {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.hv-card .h-status {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hv-card.act .h-status,
+.hv-head .h-status.act {
+  color: var(--barn);
+}
+
+.hv-card.watch .h-status {
+  color: var(--amber);
+}
+
+.hv-card.ok .h-status {
+  color: var(--field);
+}
+
+.hv-card.nodata .h-status {
+  color: var(--ink-soft);
+}
+
+.hv-card-name {
+  color: var(--ink);
+  font: 800 32px/1 var(--font-display);
+  font-stretch: 80%;
+  text-decoration: none;
+}
+
+.hv-card-name:hover {
+  text-decoration: underline;
+}
+
+.hv-card-says {
+  max-width: 46ch;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.hv-card .hv-meta {
+  margin: 0;
+}
+
+.hv-card-log {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  justify-items: end;
+  text-align: right;
+}
+
+.hv-card-log .btn,
+.hv-logbar .btn,
+.hv-sec-head .btn,
+.hv-act-cell .btn {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+
+/* Buttons on these pages: outlined ink, or barn red for the one main action.
+   (houses.css's older .btn has no border, so set it here.) */
+:is(.hv-house, .hv-dialog, .hv-cards, .hv-logbar, .hv-head, .hv-logs) .btn {
+  border: 2px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+}
+
+:is(.hv-house, .hv-dialog, .hv-cards, .hv-logbar, .hv-head, .hv-logs) .btn:hover {
+  background: var(--paper-deep);
+}
+
+:is(.hv-house, .hv-dialog, .hv-cards, .hv-logbar, .hv-head, .hv-logs) .btn.btn-primary {
+  border-color: var(--barn);
+  background: var(--barn);
+  color: #fff;
+}
+
+:is(.hv-house, .hv-dialog, .hv-cards, .hv-logbar, .hv-head, .hv-logs) .btn.btn-primary:hover {
+  border-color: var(--barn-dark);
+  background: var(--barn-dark);
+}
+
+.hv-dialog .btn.hv-chip[aria-pressed="true"],
+.hv-wrong .btn.hv-fixed {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* House page */
+.hv-house {
+  display: grid;
+  gap: 48px;
+}
+
+.hv-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding-bottom: 22px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.hv-head h1 {
+  margin: 6px 0 0;
+  font: 800 60px/1 var(--font-display);
+  font-stretch: 80%;
+}
+
+.hv-head .h-status {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hv-house.act .hv-head .h-status {
+  color: var(--barn);
+}
+
+.hv-house.watch .hv-head .h-status {
+  color: var(--amber);
+}
+
+.hv-house.ok .hv-head .h-status {
+  color: var(--field);
+}
+
+.hv-head-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+}
+
+.hv-alive p {
+  margin: 0;
+}
+
+.hv-alive-n {
+  font: 800 46px/1 var(--font-display);
+  font-stretch: 75%;
+}
+
+.hv-alive .hv-muted {
+  font-size: 14px;
+}
+
+.hv-logbtn {
+  display: grid;
+  gap: 6px;
+}
+
+.hv-logbtn p {
+  margin: 0;
+}
+
+.btn.hv-big {
+  min-height: 56px;
+  padding: 0 26px;
+  font-size: 18px;
+}
+
+.btn.hv-big svg {
+  width: 18px;
+  height: 18px;
+}
+
+.hv-now {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 32px;
+  align-items: start;
+}
+
+.hv-wrong {
+  padding: 24px;
+  border-top: 6px solid var(--field);
+  background: var(--paper-deep);
+}
+
+.hv-wrong.act {
+  border-top-color: var(--barn);
+}
+
+.hv-wrong.watch {
+  border-top-color: var(--straw);
+}
+
+.hv-wrong.nodata {
+  border-top-color: var(--ink-soft);
+}
+
+.hv-wrong h2 {
+  margin: 0;
+  font: 800 28px/1.1 var(--font-display);
+  font-stretch: 80%;
+}
+
+.hv-wrong > p {
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.hv-wrong .hv-kicker {
+  margin-top: 20px;
+  color: var(--barn);
+}
+
+.hv-steps {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding-left: 22px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.btn.hv-fixed {
+  min-height: 48px;
+  margin-top: 20px;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 15px;
+}
+
+.hv-camera {
+  margin: 0;
+}
+
+.hv-camera .stage {
+  border-radius: var(--radius);
+}
+
+.hv-camera figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 10px;
+  font-weight: 600;
+}
+
+.hv-camera .h-switch {
+  margin: 0;
+}
+
+.hv-camera figcaption a {
+  color: var(--field);
+}
+
+.hv-sec h2 {
+  margin: 0;
+  font: 800 34px/1.1 var(--font-display);
+  font-stretch: 80%;
+}
+
+.hv-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 14px;
+}
+
+.hv-sec > h2 {
+  margin-bottom: 14px;
+}
+
+.hv-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.hv-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hv-key i {
+  width: 12px;
+  height: 12px;
+}
+
+.hv-key.bad i {
+  background: var(--barn);
+}
+
+.hv-key.warn i {
+  background: var(--straw);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.hv-key.good i {
+  border-radius: 50%;
+  background: var(--field);
+}
+
+.hv-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 14px;
+}
+
+.hv-tile {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 14px 16px 16px;
+  border-top: 6px solid var(--field);
+  background: var(--band);
+}
+
+.hv-tile.bad {
+  border-top-color: var(--barn);
+  background: #f3ddd4;
+}
+
+.hv-tile.warn {
+  border-top-color: var(--straw);
+  background: #f6ead0;
+}
+
+.hv-tile.missing {
+  border-top: 2px dashed var(--ink-soft);
+  background: var(--paper-deep);
+}
+
+.hv-tile.bad,
+.hv-tile.warn,
+.hv-tile.good {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.hv-tile p {
+  margin: 0;
+}
+
+.hv-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hv-tile h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.hv-src {
+  padding: 0 6px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.hv-tile-value {
+  font: 800 44px/1.05 var(--font-display);
+  font-stretch: 75%;
+}
+
+.hv-tile-word {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hv-tile.bad .hv-tile-word::before {
+  content: "■ ";
+}
+
+.hv-tile.warn .hv-tile-word::before {
+  content: "▲ ";
+}
+
+.hv-tile.good .hv-tile-word::before {
+  content: "● ";
+}
+
+.hv-tile.bad .hv-tile-word {
+  color: var(--barn);
+}
+
+.hv-tile.warn .hv-tile-word {
+  color: var(--amber);
+}
+
+.hv-tile.good .hv-tile-word {
+  color: var(--field);
+}
+
+.hv-tile-why {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.hv-more {
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.hv-more a,
+.hv-totals a {
+  color: var(--field);
+  font-weight: 600;
+}
+
+.hv-sparks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0 24px;
+  border-top: 2px solid var(--ink);
+}
+
+.hv-spark {
+  margin: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hv-spark figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.hv-spark-last {
+  font: 800 20px/1 var(--font-display);
+  font-stretch: 80%;
+}
+
+.hv-spark-last.bad {
+  color: var(--barn);
+}
+
+.hv-spark-last.warn {
+  color: var(--amber);
+}
+
+.hv-spark svg {
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin-top: 6px;
+  overflow: visible;
+}
+
+.hv-spark-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.hv-spark-dot {
+  fill: var(--field);
+}
+
+.hv-spark-dot.bad {
+  fill: var(--barn);
+}
+
+.hv-spark-dot.warn {
+  fill: var(--straw);
+  stroke: var(--amber);
+}
+
+.hv-spark-ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.hv-loglist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--ink);
+}
+
+.hv-loglist li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.hv-logrow {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1.3fr) minmax(0, 1fr) 20px;
+  gap: 6px 20px;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 8px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hv-logrow:hover {
+  background: var(--paper-deep);
+}
+
+.hv-logrow.missing .hv-log-nums {
+  color: var(--barn);
+  font-weight: 600;
+}
+
+.hv-log-when {
+  display: grid;
+}
+
+.hv-log-note {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.hv-chev svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+/* Log window */
+.hv-dialog {
+  width: min(600px, calc(100% - 24px));
+  max-height: calc(100% - 32px);
+  margin: 24px auto auto;
+  padding: 0;
+  border: 0;
+  border-top: 6px solid var(--barn);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.hv-dialog::backdrop {
+  background: rgb(29 33 28 / 55%);
+}
+
+.hv-log {
+  display: grid;
+  gap: 16px;
+  padding: 22px 24px 24px;
+}
+
+.hv-log-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hv-log-head h2 {
+  margin: 0;
+  font: 800 30px/1 var(--font-display);
+  font-stretch: 80%;
+}
+
+.hv-log-head p {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+.btn.hv-close {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.btn.hv-close svg {
+  width: 14px;
+  height: 14px;
+}
+
+.hv-field {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hv-field-label,
+.hv-probs legend {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.hv-field-label .hv-muted,
+.hv-probs legend .hv-muted {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.hv-log .h-stepper {
+  max-width: none;
+  height: 56px;
+  border: 2px solid var(--ink);
+  grid-template-columns: 56px minmax(0, 1fr) 56px;
+}
+
+.hv-log .h-stepper button {
+  background: var(--paper-deep);
+}
+
+.hv-log .h-stepper input {
+  background: var(--white);
+  font: 800 26px/1 var(--font-display);
+  font-stretch: 80%;
+}
+
+.hv-feed .h-stepper {
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+}
+
+.hv-pair {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hv-pair .h-stepper {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.hv-or {
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.hv-kg {
+  display: grid;
+  flex: 0 0 130px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  height: 56px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-sizing: border-box;
+}
+
+.hv-kg input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: 800 26px/1 var(--font-display);
+  font-stretch: 80%;
+  appearance: textfield;
+}
+
+.hv-kg b {
+  font-size: 17px;
+}
+
+.hv-hint {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.hv-log input[type="text"],
+.hv-log select {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--radius);
+  background: var(--white);
+  font: inherit;
+}
+
+.hv-probs {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.btn.hv-chip {
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.hv-log-acts {
+  display: flex;
+  gap: 10px;
+}
+
+.hv-log-acts .btn {
+  min-height: 56px;
+  padding: 0 22px;
+  font-size: 17px;
+}
+
+.hv-log-acts .btn-primary {
+  flex: 1;
+}
+
+.hv-log input:focus-visible,
+.hv-log select:focus-visible,
+.hv-logrow:focus-visible {
+  outline: 3px solid var(--straw);
+  outline-offset: 2px;
+}
+
+/* All logs */
+.hv-logbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 20px 0 8px;
+}
+
+.hv-logbar .seg-btn {
+  min-height: 44px;
+  font-size: 14px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.hv-logbar .seg-btn[aria-current="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.hv-tools {
+  display: flex;
+  gap: 10px;
+}
+
+.hv-table-wrap {
+  position: relative;
+  overflow-x: auto;
+}
+
+.hv-logs {
+  width: 100%;
+  min-width: 820px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.hv-logs th,
+.hv-logs td {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.hv-logs thead th {
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hv-logs tbody th {
+  padding-left: 8px;
+}
+
+.hv-logs tr.today {
+  background: var(--paper-deep);
+}
+
+.hv-logs tr.hv-target {
+  outline: 3px solid var(--straw);
+  outline-offset: -3px;
+}
+
+.hv-logs .hv-bad {
+  color: var(--barn);
+  font-weight: 700;
+}
+
+.hv-logs .hv-note {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.hv-act-cell {
+  text-align: right;
+}
+
+.hv-totals {
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+@media (width <= 700px) {
+  .hv-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hv-card-log {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    justify-items: start;
+    text-align: left;
+  }
+
+  .hv-head h1 {
+    font-size: 48px;
+  }
+
+  .hv-head-right,
+  .hv-logbtn,
+  .hv-head > .btn {
+    width: 100%;
+  }
+
+  .hv-logbtn .btn {
+    width: 100%;
+  }
+
+  .hv-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .hv-tile-value {
+    font-size: 34px;
+  }
+
+  .hv-sparks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hv-logrow {
+    grid-template-columns: minmax(0, 1fr) 16px;
+  }
+
+  .hv-logrow .hv-chev {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  .hv-log {
+    padding: 18px 16px 20px;
+  }
+
+  .hv-kg {
+    flex-basis: 112px;
+  }
+}
+
+@media print {
+  .nav,
+  .h-back,
+  .hv-logbar,
+  .hv-head .btn,
+  .hv-act-cell,
+  .demo-banner {
+    display: none !important;
   }
 }
