@@ -55,6 +55,7 @@
     setStatus(signinStatus, '');
     setBusy(signinBtn, true, 'Sign in');
 
+    sessionStorage.removeItem('coophero-demo');
     const { error } = await client.auth.signInWithPassword({
       email: signinForm.email.value.trim(),
       password: passwordInput.value,
