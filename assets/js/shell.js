@@ -134,7 +134,7 @@
 
   async function runAction(action) {
     if (action === 'settings') {
-      toast('Account settings are coming soon.');
+      window.location.assign('settings.html#account');
     } else if (action === 'sign-out') {
       if (demo) {
         leaveDemo();

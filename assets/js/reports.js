@@ -338,7 +338,7 @@
       C.chart({ title: 'Feed used', sub: `50\u00a0kg bags, ${step}`, type: 'bars', labels: ax.labels, xName: xName(ax), series: seriesOf(hs, ax, 'feed'), fmt: (v) => num(v, 1) }),
       C.chart({ title: 'Water drunk', sub: `litres, ${step}`, type: 'bars', labels: ax.labels, xName: xName(ax), series: seriesOf(hs, ax, 'water'), fmt: (v) => num(v) }),
       layers.length
-        ? C.chart({ title: 'Eggs collected', sub: `crates of 30, ${step}`, type: 'bars', labels: ax.labels, xName: xName(ax), series: seriesOf(layers, ax, 'eggs', 'sum', (v) => v / F.CRATE), fmt: (v) => num(v, 1) })
+        ? C.chart({ title: 'Eggs collected', sub: `crates of ${F.CRATE}, ${step}`, type: 'bars', labels: ax.labels, xName: xName(ax), series: seriesOf(layers, ax, 'eggs', 'sum', (v) => v / F.CRATE), fmt: (v) => num(v, 1) })
         : null,
     ));
   }

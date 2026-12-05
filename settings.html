@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f4efe4" />
+    <title>Settings | CoopHero</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,500..800&amp;family=Public+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/dashboard.css?v=92440861" />
+    <link rel="stylesheet" href="assets/css/settings.css?v=7b700cc9" />
+  </head>
+  <body class="settings-page" hidden>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <a class="brand" href="dashboard.html" aria-label="CoopHero overview">
+        <span class="brand-mark" aria-hidden="true">CH</span>
+        <span class="brand-text">CoopHero</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main">
+        <a href="dashboard.html">Overview</a>
+        <a href="live.html">Live</a>
+        <a href="houses.html">Houses</a>
+        <a href="alerts.html">Alerts</a>
+        <a href="reports.html">Reports</a>
+        <a href="settings.html" aria-current="page">Settings</a>
+      </nav>
+
+      <div class="account">
+        <button
+          id="account-button"
+          class="avatar"
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="account-menu"
+          aria-label="Account"
+        ></button>
+        <div id="account-menu" class="menu" role="menu" aria-labelledby="account-button" hidden>
+          <button type="button" class="menu-item" role="menuitem" data-action="settings">
+            Account settings
+          </button>
+          <div class="menu-divider" role="separator"></div>
+          <button type="button" class="menu-item danger" role="menuitem" data-action="sign-out">
+            Sign out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="wrap st-wrap">
+      <div class="page-head">
+        <h1>Settings</h1>
+        <p class="sub">Your farm, flocks, daily log and alerts. Settings are kept on this device for now.</p>
+      </div>
+
+      <div class="st-layout">
+        <nav class="st-index" aria-label="Settings sections">
+          <a href="#farm">Farm</a>
+          <a href="#flocks">Houses and flocks</a>
+          <a href="#log">Daily log</a>
+          <a href="#alerts">Alerts</a>
+          <a href="#limits">Normal ranges</a>
+          <a href="#account">Account</a>
+          <a href="#data">Your data</a>
+        </nav>
+
+        <div class="st-body">
+          <section id="farm" class="st-sec" aria-labelledby="farm-h">
+            <h2 id="farm-h">Farm</h2>
+            <form id="form-farm" class="st-form" novalidate>
+              <div class="st-row">
+                <label for="farm-name">Farm name</label>
+                <input id="farm-name" name="name" type="text" autocomplete="organization" maxlength="60" />
+              </div>
+              <div class="st-row">
+                <label for="farm-town">Town or district</label>
+                <input id="farm-town" name="town" type="text" autocomplete="address-level2" maxlength="60" />
+              </div>
+              <div class="st-row">
+                <label for="farm-region">Region</label>
+                <select id="farm-region" name="region"></select>
+              </div>
+              <div class="st-actions"><button class="btn btn-primary" type="submit">Save farm</button></div>
+            </form>
+          </section>
+
+          <section id="flocks" class="st-sec" aria-labelledby="flocks-h">
+            <h2 id="flocks-h">Houses and flocks</h2>
+            <p class="note">The flock in each house now. Birds placed sets how deaths and feed per bird are counted on every page.</p>
+            <form id="form-flocks" class="st-form" novalidate>
+              <div id="flock-list" class="st-flocks"></div>
+              <div class="st-actions"><button class="btn btn-primary" type="submit">Save flocks</button></div>
+            </form>
+          </section>
+
+          <section id="log" class="st-sec" aria-labelledby="log-h">
+            <h2 id="log-h">Daily log</h2>
+            <p class="note">How the attendant counts feed and eggs in the morning log.</p>
+            <form id="form-log" class="st-form" novalidate>
+              <div class="st-row">
+                <label for="log-bag">Feed bag size</label>
+                <select id="log-bag" name="bagKg">
+                  <option value="25">25 kg</option>
+                  <option value="50">50 kg</option>
+                </select>
+              </div>
+              <div class="st-row">
+                <label for="log-crate">Eggs in a crate</label>
+                <input id="log-crate" name="crate" type="number" inputmode="numeric" min="1" max="60" step="1" required />
+              </div>
+              <div class="st-row">
+                <label for="log-remind">Remind to log by</label>
+                <input id="log-remind" name="remind" type="time" />
+                <p class="st-hint">Houses not logged by this time show as Not logged.</p>
+              </div>
+              <div class="st-row">
+                <label for="log-people">Who logs</label>
+                <input id="log-people" name="people" type="text" maxlength="120" aria-describedby="log-people-hint" />
+                <p id="log-people-hint" class="st-hint">Names, separated by commas, e.g. Kofi, Ama.</p>
+              </div>
+              <div class="st-actions"><button class="btn btn-primary" type="submit">Save daily log</button></div>
+            </form>
+          </section>
+
+          <section id="alerts" class="st-sec" aria-labelledby="alerts-h">
+            <h2 id="alerts-h">Alerts</h2>
+            <form id="form-alerts" class="st-form" novalidate>
+              <fieldset class="st-set">
+                <legend>Tell me when</legend>
+                <div id="alert-list" class="st-checks"></div>
+              </fieldset>
+              <fieldset class="st-set">
+                <legend>Quiet hours</legend>
+                <p class="st-hint">No phone alerts in these hours, except Needs action. Leave empty for none.</p>
+                <div class="st-pair">
+                  <div class="st-row">
+                    <label for="quiet-from">From</label>
+                    <input id="quiet-from" name="quietFrom" type="time" />
+                  </div>
+                  <div class="st-row">
+                    <label for="quiet-to">To</label>
+                    <input id="quiet-to" name="quietTo" type="time" />
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset class="st-set">
+                <legend>Where alerts go</legend>
+                <ul class="st-channels">
+                  <li><b>Dashboard</b><span>Always on</span></li>
+                  <li><b>Phone notifications</b><span>Set up when you install the CoopHero app</span></li>
+                </ul>
+              </fieldset>
+              <div class="st-actions"><button class="btn btn-primary" type="submit">Save alerts</button></div>
+            </form>
+          </section>
+
+          <section id="limits" class="st-sec" aria-labelledby="limits-h">
+            <h2 id="limits-h">Normal ranges</h2>
+            <p class="note">When a measure turns to Watch or Needs action. Start with the defaults and change them with your vet.</p>
+            <form id="form-limits" class="st-form" novalidate>
+              <div class="st-scroll">
+                <table class="st-limits">
+                  <thead>
+                    <tr>
+                      <th scope="col">Measure</th>
+                      <th scope="col">Watch at</th>
+                      <th scope="col">Needs action at</th>
+                    </tr>
+                  </thead>
+                  <tbody id="limit-rows"></tbody>
+                </table>
+              </div>
+              <p id="limits-error" class="st-error" role="alert" hidden></p>
+              <div class="st-actions">
+                <button class="btn btn-primary" type="submit">Save ranges</button>
+                <button id="limits-reset" class="btn" type="button">Use defaults</button>
+              </div>
+            </form>
+          </section>
+
+          <section id="account" class="st-sec" aria-labelledby="account-h">
+            <h2 id="account-h">Account</h2>
+            <dl class="st-facts">
+              <dt>Signed in as</dt>
+              <dd id="acct-email">–</dd>
+            </dl>
+            <form id="form-password" class="st-form" novalidate>
+              <div class="st-row">
+                <label for="pw-new">New password</label>
+                <input id="pw-new" name="password" type="password" autocomplete="new-password" minlength="8" aria-describedby="pw-hint" />
+                <p id="pw-hint" class="st-hint">At least 8 characters.</p>
+              </div>
+              <div class="st-row">
+                <label for="pw-again">Type it again</label>
+                <input id="pw-again" name="again" type="password" autocomplete="new-password" minlength="8" />
+              </div>
+              <p id="pw-error" class="st-error" role="alert" hidden></p>
+              <div class="st-actions">
+                <button id="pw-save" class="btn btn-primary" type="submit">Change password</button>
+                <button id="sign-out" class="btn" type="button">Sign out</button>
+              </div>
+            </form>
+          </section>
+
+          <section id="data" class="st-sec" aria-labelledby="data-h">
+            <h2 id="data-h">Your data</h2>
+            <p class="note">Logs and fixes made on this device. Camera and sensor data are kept by CoopHero.</p>
+            <ul class="st-data">
+              <li>
+                <div><b>Download your logs</b><span id="data-count">–</span></div>
+                <button id="data-csv" class="btn" type="button">Download CSV</button>
+              </li>
+              <li>
+                <div><b>Clear logs and fixes</b><span>Removes daily logs and alerts marked fixed on this device.</span></div>
+                <button id="data-clear" class="btn st-danger" type="button">Clear</button>
+              </li>
+              <li>
+                <div><b>Reset settings</b><span>Puts every setting on this page back to its default.</span></div>
+                <button id="data-reset" class="btn st-danger" type="button">Reset</button>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+    <script src="assets/js/config.js?v=4a66e778"></script>
+    <script src="assets/js/auth.js?v=718274a6"></script>
+    <script src="assets/js/shell.js?v=82b35d37"></script>
+    <script src="assets/js/demo-data.js?v=d4e88316"></script>
+    <script src="assets/js/farm.js?v=78d8c070"></script>
+    <script src="assets/js/settings.js?v=caa74fb2"></script>
+  </body>
+</html>
