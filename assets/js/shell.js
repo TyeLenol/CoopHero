@@ -24,15 +24,17 @@
     }, 2400);
   }
 
-  window.CoopShell = { $, el, toast, ready: Promise.resolve(null), ok: false };
+  window.CoopShell = { $, el, toast, ready: Promise.resolve(null), ok: false, demo: false };
 
-  if (!configured || !client) {
-    window.location.replace('login.html');
-    return;
+  // ---------- Demo mode ----------
+  // dashboard.html?demo opens the dashboard with sample data and no sign-in.
+  // The choice is kept for this browser tab so Live and Houses stay in the demo.
+  const DEMO_KEY = 'coophero-demo';
+  if (new URLSearchParams(window.location.search).has('demo')) {
+    sessionStorage.setItem(DEMO_KEY, '1');
   }
-  window.CoopShell.ok = true;
+  const demo = sessionStorage.getItem(DEMO_KEY) === '1';
 
-  // ---------- Auth ----------
   let leaving = false;
   function toLogin() {
     if (leaving) return;
@@ -40,19 +42,55 @@
     window.location.replace('login.html');
   }
 
-  client.auth.onAuthStateChange((event) => {
-    if (event === 'SIGNED_OUT') toLogin();
-  });
+  function leaveDemo() {
+    sessionStorage.removeItem(DEMO_KEY);
+    window.location.assign('index.html');
+  }
 
-  window.CoopShell.ready = requireSession().then((session) => {
-    if (!session) return null;
-    const email = session.user.email || '';
-    $('account-button').textContent = email.charAt(0).toUpperCase() || '?';
-    $('account-button').setAttribute('aria-label', 'Account: ' + email);
-    $('menu-email').textContent = email;
+  if (demo) {
+    window.CoopShell.ok = true;
+    window.CoopShell.demo = true;
+    $('account-button').textContent = 'D';
+    $('account-button').setAttribute('aria-label', 'Demo account');
+    $('menu-email').textContent = 'Demo farm, sample data';
+    const signOut = document.querySelector('[data-action="sign-out"]');
+    if (signOut) signOut.textContent = 'Leave demo';
+
+    const banner = el('div', 'demo-banner');
+    banner.setAttribute('role', 'note');
+    banner.append(el('span', '', 'Demo farm with sample data. Alerts and birds are not real.'));
+    const exit = el('a', '', 'Back to CoopHero');
+    exit.href = 'index.html';
+    exit.addEventListener('click', (e) => {
+      e.preventDefault();
+      leaveDemo();
+    });
+    banner.append(exit);
+    document.body.prepend(banner);
     document.body.hidden = false;
-    return session;
-  });
+    window.CoopShell.ready = Promise.resolve({ user: { email: 'demo' }, demo: true });
+  } else {
+    if (!configured || !client) {
+      window.location.replace('login.html');
+      return;
+    }
+    window.CoopShell.ok = true;
+
+    // ---------- Auth ----------
+    client.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') toLogin();
+    });
+
+    window.CoopShell.ready = requireSession().then((session) => {
+      if (!session) return null;
+      const email = session.user.email || '';
+      $('account-button').textContent = email.charAt(0).toUpperCase() || '?';
+      $('account-button').setAttribute('aria-label', 'Account: ' + email);
+      $('menu-email').textContent = email;
+      document.body.hidden = false;
+      return session;
+    });
+  }
 
   // ---------- Account menu ----------
   const menuButton = $('account-button');
@@ -100,6 +138,10 @@
       closeMenu(true);
       toast('Account settings are coming soon.');
     } else if (action === 'sign-out') {
+      if (demo) {
+        leaveDemo();
+        return;
+      }
       await client.auth.signOut();
       toLogin();
     }

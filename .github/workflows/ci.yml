@@ -49,7 +49,7 @@ jobs:
           done
           curl -fsS http://localhost:8080/ | grep -q "<title>"
           curl -fsS -o /dev/null http://localhost:8080/assets/css/style.css
-          curl -fsS -o /dev/null http://localhost:8080/assets/js/main.js
+          curl -fsS -o /dev/null http://localhost:8080/assets/js/shell.js
           curl -fsS http://localhost:8080/live.html | grep -q "Live | CoopHero"
           curl -fsS http://localhost:8080/houses.html | grep -q "Houses | CoopHero"
           curl -fsS http://localhost:8080/house.html | grep -q "House | CoopHero"

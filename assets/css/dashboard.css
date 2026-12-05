@@ -55,6 +55,23 @@ button {
   outline-offset: 2px;
 }
 
+.demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  padding: 8px 16px;
+  background: #1d211c;
+  color: #f4efe4;
+  font-size: 13px;
+  text-align: center;
+}
+
+.demo-banner a {
+  color: #e3b23c;
+  font-weight: 700;
+}
+
 .skip-link {
   position: absolute;
   left: -999px;
