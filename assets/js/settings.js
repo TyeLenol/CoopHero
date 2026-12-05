@@ -33,8 +33,6 @@
     ['Birds moving less', '%', 'moveWatch', 'moveAct', 1, 90],
   ];
 
-  const houses = Object.keys(data.flocks);
-
   function load() {
     return F.settings();
   }
@@ -79,72 +77,136 @@
     return row;
   }
 
+  // Each row keeps the house's settings id: its first name, or new-… if added here.
+  const idOf = (name, own) => Object.keys(own).find((k) => own[k].name === name) || name;
+  const ALL_BREEDS = [...BREEDS.broiler, ...BREEDS.layer];
+  let added = 0;
+
+  function input(name, attrs, value) {
+    const i = el('input');
+    Object.assign(i, { name, required: true, ...attrs });
+    i.value = value ?? '';
+    return i;
+  }
+
+  function flockBox(id, name, f) {
+    const n = ++added;
+    const box = el('fieldset', 'st-flock');
+    box.dataset.id = id;
+    box.dataset.dead = (f.deadBefore || 0) + (f.deaths || []).reduce((t, d) => t + (d || 0), 0);
+    const legend = el('legend', '', name || 'New house');
+    const type = el('select');
+    type.name = 'type';
+    type.append(new Option('Broilers (meat)', 'broiler'), new Option('Layers (eggs)', 'layer'));
+    type.value = f.type || 'broiler';
+    const breed = input('breed', { type: 'text', maxLength: 40 }, f.breed || BREEDS[type.value][0]);
+    breed.setAttribute('list', 'breed-list');
+    const age = input('age', { type: 'number', min: 1, max: 100, step: 1, inputMode: 'numeric' }, f.type === 'layer' ? f.week : f.day);
+    const days = input('days', { type: 'number', min: 28, max: 70, step: 1, inputMode: 'numeric' }, f.days || 42);
+    const rows = [
+      field(`fl-name-${n}`, 'Name', input('name', { type: 'text', maxLength: 30 }, name)),
+      field(`fl-type-${n}`, 'Birds', type),
+      field(`fl-breed-${n}`, 'Breed', breed),
+      field(`fl-placed-${n}`, 'Birds placed', input('placed', { type: 'number', min: 1, max: 100000, step: 1, inputMode: 'numeric' }, f.placed)),
+      field(`fl-age-${n}`, 'Age today', age),
+      field(`fl-days-${n}`, 'Sell at day', days),
+    ];
+    const ageLabel = rows[4].querySelector('label');
+    const sync = () => {
+      const layer = type.value === 'layer';
+      ageLabel.textContent = layer ? 'Age today, in weeks' : 'Age today, in days';
+      rows[5].hidden = layer;
+      days.disabled = layer;
+    };
+    type.addEventListener('change', () => {
+      if (ALL_BREEDS.includes(breed.value) && !BREEDS[type.value].includes(breed.value)) breed.value = BREEDS[type.value][0];
+      sync();
+    });
+    const remove = el('button', 'btn st-remove', 'Remove house');
+    remove.type = 'button';
+    remove.addEventListener('click', () => {
+      if (!confirm(`Remove ${name || 'this house'}? Its cameras and alerts go with it.`)) return;
+      if (id.startsWith('new-') && !load().flocks[id]) {
+        box.remove();
+        return;
+      }
+      box.dataset.removed = '1';
+      box.replaceChildren(legend, el('p', 'st-hint', 'Removed when you save.'));
+    });
+    sync();
+    box.append(legend, ...rows, remove);
+    return box;
+  }
+
   function fillFlocks() {
     const own = load().flocks;
     const list = $('flock-list');
-    list.replaceChildren();
-    houses.forEach((house, i) => {
-      const base = data.flocks[house];
-      const mine = own[house] || {};
-      const box = el('fieldset', 'st-flock');
-      box.dataset.house = house;
-      const legend = el('legend');
-      legend.append(el('b', '', house), el('span', '', ` ${F.kindText(base)}, ${F.ageText(base)}`));
-      box.append(legend);
-
-      const breed = el('select');
-      breed.name = 'breed';
-      const options = BREEDS[base.type].includes(base.breed) ? BREEDS[base.type] : [base.breed, ...BREEDS[base.type]];
-      options.forEach((b) => breed.append(new Option(b, b)));
-      breed.value = mine.breed || base.breed;
-      box.append(field(`fl-breed-${i}`, 'Breed', breed));
-
-      const placed = el('input');
-      Object.assign(placed, { type: 'number', name: 'placed', min: 1, max: 100000, step: 1, inputMode: 'numeric', required: true });
-      placed.value = mine.placed || base.placed;
-      box.append(field(`fl-placed-${i}`, 'Birds placed', placed));
-
-      if (base.type !== 'layer') {
-        const days = el('input');
-        Object.assign(days, { type: 'number', name: 'days', min: 28, max: 70, step: 1, inputMode: 'numeric', required: true });
-        days.value = mine.days || base.days;
-        box.append(field(`fl-days-${i}`, 'Sell at day', days));
-      }
-      list.append(box);
-    });
+    list.replaceChildren(...Object.entries(data.flocks).map(([name, f]) => flockBox(idOf(name, own), name, f)));
   }
+
+  $('add-house').addEventListener('click', () => {
+    const box = flockBox(`new-${Date.now().toString(36)}`, '', {});
+    $('flock-list').append(box);
+    box.querySelector('[name="name"]').focus();
+  });
 
   $('form-flocks').addEventListener('submit', (e) => {
     e.preventDefault();
-    const out = {};
+    const own = load().flocks;
+    const out = { ...own };
+    const names = new Set();
     let bad = null;
+    const fail = (input, msg) => {
+      input.setAttribute('aria-invalid', 'true');
+      if (!bad) bad = [input, msg];
+    };
+    const renames = [];
     $('flock-list').querySelectorAll('.st-flock').forEach((box) => {
-      const house = box.dataset.house;
-      const base = data.flocks[house];
-      const get = (n) => box.querySelector(`[name="${n}"]`);
-      const placed = get('placed');
-      const deadSoFar = base.deadBefore + base.deaths.reduce((t, d) => t + (d || 0), 0);
-      const p = Math.round(Number(placed.value));
-      const placedOk = p > deadSoFar && p <= 100000;
-      placed.setAttribute('aria-invalid', String(!placedOk));
-      if (!placedOk && !bad) bad = [placed, `${house}: birds placed must be more than the ${deadSoFar} that have died.`];
-      const entry = { breed: get('breed').value, placed: p };
-      const days = get('days');
-      if (days) {
-        const d = Math.round(Number(days.value));
-        const daysOk = d >= Math.max(28, base.day) && d <= 70;
-        days.setAttribute('aria-invalid', String(!daysOk));
-        if (!daysOk && !bad) bad = [days, `${house}: sell at a day from ${Math.max(28, base.day)} to 70.`];
-        entry.days = d;
+      const id = box.dataset.id;
+      if (box.dataset.removed) {
+        out[id] = { removed: true };
+        return;
       }
-      out[house] = entry;
+      const get = (n) => box.querySelector(`[name="${n}"]`);
+      box.querySelectorAll('[aria-invalid]').forEach((i) => i.removeAttribute('aria-invalid'));
+      const name = get('name').value.trim();
+      const type = get('type').value;
+      const num = (n) => Math.round(Number(get(n).value));
+      const entry = { name, type, breed: get('breed').value.trim(), placed: num('placed'), age: num('age') };
+      if (type === 'broiler') entry.days = num('days');
+      if (!name) fail(get('name'), 'Give every house a name.');
+      else if (names.has(name.toLowerCase())) fail(get('name'), `Two houses are called ${name}.`);
+      names.add(name.toLowerCase());
+      if (!entry.breed) fail(get('breed'), `${name}: choose a breed.`);
+      const dead = Number(box.dataset.dead);
+      if (!(entry.placed > dead && entry.placed <= 100000)) fail(get('placed'), `${name}: birds placed must be more than the ${dead} that have died, up to 100,000.`);
+      const maxAge = type === 'layer' ? 100 : 70;
+      if (!(entry.age > 0 && entry.age <= maxAge)) fail(get('age'), `${name}: age must be 1 to ${maxAge}.`);
+      if (type === 'broiler' && !(entry.days >= Math.max(28, entry.age) && entry.days <= 70)) fail(get('days'), `${name}: sell at a day from ${Math.max(28, entry.age)} to 70.`);
+      const before = own[id]?.name || (id.startsWith('new-') ? '' : id);
+      if (before && before !== name) renames.push([before, name]);
+      out[id] = entry;
     });
     if (bad) {
       bad[0].focus();
       toast(bad[1]);
       return;
     }
-    if (store('flocks', out)) saved('Flocks');
+    if (!store('flocks', out)) return;
+    // Keep today's logs with the house when it is renamed.
+    try {
+      const logs = JSON.parse(localStorage.getItem(F.LOG_KEY)) || {};
+      const moved = Object.fromEntries(Object.entries(logs).map(([k, v]) => {
+        const r = renames.find(([from]) => k.startsWith(`${from}|`));
+        return [r ? r[1] + k.slice(r[0].length) : k, v];
+      }));
+      localStorage.setItem(F.LOG_KEY, JSON.stringify(moved));
+    } catch {
+      /* no logs to move */
+    }
+    // Every page reads the houses when it loads, so reload to show the change.
+    sessionStorage.setItem('coophero:toast', 'Houses saved.');
+    window.location.reload();
   });
 
   // ---------- Daily log ----------
@@ -376,6 +438,7 @@
     const now = window.CoopTheme ? window.CoopTheme.choice() : 'auto';
     themeRadios.forEach((r) => { r.checked = r.value === now; });
   }
+  window.addEventListener('coop:theme', fillTheme);
   themeRadios.forEach((r) => r.addEventListener('change', () => {
     if (!r.checked || !window.CoopTheme) return;
     window.CoopTheme.set(r.value);
@@ -392,4 +455,9 @@
     fillData();
   }
   fillAll();
+  const note = sessionStorage.getItem('coophero:toast');
+  if (note) {
+    sessionStorage.removeItem('coophero:toast');
+    toast(note);
+  }
 })();

@@ -93,6 +93,22 @@
   const menu = $('account-menu');
   const items = () => [...menu.querySelectorAll('[role="menuitem"]')];
 
+  // Light / dark switch next to the account button (more choices in Settings > Look).
+  const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+  const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const themeButton = el('button', 'theme-toggle');
+  themeButton.type = 'button';
+  function showTheme() {
+    const dark = window.CoopTheme?.isDark();
+    themeButton.innerHTML = dark ? SUN : MOON;
+    themeButton.setAttribute('aria-label', dark ? 'Switch to light' : 'Switch to dark');
+    themeButton.title = themeButton.getAttribute('aria-label');
+  }
+  themeButton.addEventListener('click', () => window.CoopTheme?.set(window.CoopTheme.isDark() ? 'light' : 'dark'));
+  window.addEventListener('coop:theme', showTheme);
+  showTheme();
+  if (window.CoopTheme) menuButton.before(themeButton);
+
   function openMenu() {
     menu.hidden = false;
     menuButton.setAttribute('aria-expanded', 'true');

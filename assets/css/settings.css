@@ -129,17 +129,18 @@
 .st-flock legend {
   padding: 0 6px;
   margin-left: -6px;
-}
-
-.st-flock legend b {
   font-family: var(--font-display);
   font-size: 20px;
   font-weight: 800;
 }
 
-.st-flock legend span {
-  color: var(--ink-soft);
-  font-size: 14px;
+.st-flock .st-remove {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: 40px;
+  border: 2px solid var(--danger);
+  background: var(--white);
+  color: var(--danger);
 }
 
 .st-flock input,

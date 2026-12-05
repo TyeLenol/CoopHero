@@ -18,7 +18,7 @@
   const SETTINGS_KEY = 'coophero:settings';
   const DEFAULTS = {
     farm: { name: '', town: '', region: '' },
-    flocks: {}, // house -> { breed, placed, days }
+    flocks: {}, // house -> { name, type, breed, placed, age, days, removed }; applied in demo-data.js
     log: { bagKg: 50, crate: 30, remind: '08:00', people: '' },
     alerts: {
       deaths: true, water: true, feed: true, heat: true, moving: true, offline: true, notLogged: true,
@@ -92,11 +92,8 @@
   function flock(house) {
     const base = data.flocks[house];
     if (!base) return null;
-    const own = SET.flocks[house] || {};
+    // Settings (rename, type, breed, birds, age) are already applied by demo-data.js.
     const f = { ...base, deaths: [...base.deaths], feed: [...base.feed], eggs: base.eggs && [...base.eggs] };
-    if (own.breed) f.breed = own.breed;
-    if (Number(own.placed) > 0) f.placed = Number(own.placed);
-    if (f.type !== 'layer' && Number(own.days) > 0) f.days = Number(own.days);
     const mine = loadLogs()[`${house}|${today()}`];
     if (mine) {
       const last = f.deaths.length - 1;
@@ -182,16 +179,24 @@
     out.push(deaths);
 
     // Water: litres from the sensor, against the house's last 3 days.
+    // A house with no water meter (e.g. one added in Settings) only has what is logged.
     const w = f.water[last];
     const w3 = avg(f.water.slice(last - 3, last));
-    const wOff = (100 * (w - w3)) / w3;
-    const ws = wOff <= -LIM.waterAct ? 'act' : wOff <= -LIM.waterWatch ? 'watch' : 'ok';
-    out.push({
-      key: 'water', label: 'Water today', source: f.waterLogged ? 'log' : 'sensor', series: f.water,
-      value: `${fmt(w)}\u00a0L`, status: ws,
-      compare: Math.abs(wOff) < 5 ? 'same as usual' : `${pct(wOff)} vs usual`,
-      says: ws === 'ok' ? '' : `Birds drank ${Math.abs(Math.round(wOff))}% less water than usual.`,
-    });
+    if (w == null || w3 == null) {
+      out.push({
+        key: 'water', label: 'Water today', source: f.waterLogged ? 'log' : 'sensor', series: f.water,
+        value: w == null ? '–' : `${fmt(w)}\u00a0L`, status: w == null ? 'missing' : 'ok', compare: w == null ? 'Not logged yet' : 'no usual yet',
+      });
+    } else {
+      const wOff = (100 * (w - w3)) / w3;
+      const ws = wOff <= -LIM.waterAct ? 'act' : wOff <= -LIM.waterWatch ? 'watch' : 'ok';
+      out.push({
+        key: 'water', label: 'Water today', source: f.waterLogged ? 'log' : 'sensor', series: f.water,
+        value: `${fmt(w)}\u00a0L`, status: ws,
+        compare: Math.abs(wOff) < 5 ? 'same as usual' : `${pct(wOff)} vs usual`,
+        says: ws === 'ok' ? '' : `Birds drank ${Math.abs(Math.round(wOff))}% less water than usual.`,
+      });
+    }
 
     // Feed: bags logged, as g per bird against the guide for the age.
     const bags = f.feed[last];
@@ -217,11 +222,11 @@
     // Heat: the day's maximum and hours above 30 deg C.
     const t = f.tMax[last];
     const hot = f.hot[last];
-    const ts = t >= LIM.heatAct || hot >= LIM.hotAct ? 'act' : t >= LIM.heatWatch || hot >= LIM.hotWatch ? 'watch' : 'ok';
+    const ts = t == null ? 'missing' : t >= LIM.heatAct || hot >= LIM.hotAct ? 'act' : t >= LIM.heatWatch || hot >= LIM.hotWatch ? 'watch' : 'ok';
     out.push({
       key: 'heat', label: 'Hottest today', source: 'sensor', series: f.tMax,
-      value: `${t}\u00a0°C`, status: ts,
-      compare: hot ? `${hot}\u00a0h over 30\u00a0°C` : 'not over 30\u00a0°C',
+      value: t == null ? '–' : `${t}\u00a0°C`, status: ts,
+      compare: t == null ? 'No sensor yet' : hot ? `${hot}\u00a0h over 30\u00a0°C` : 'not over 30\u00a0°C',
       says: ts === 'ok' ? '' : `It reached ${t} °C and was above 30 °C for ${hot} hours.`,
     });
 
@@ -248,11 +253,11 @@
 
     // Activity: the camera's movement vs this house's usual for the hour.
     const a = f.activity;
-    const as = a <= -LIM.moveAct ? 'act' : a <= -LIM.moveWatch ? 'watch' : 'ok';
+    const as = a == null ? 'missing' : a <= -LIM.moveAct ? 'act' : a <= -LIM.moveWatch ? 'watch' : 'ok';
     out.push({
       key: 'activity', label: 'Birds moving', source: 'camera', series: null,
-      value: Math.abs(a) < 10 ? 'Normal' : `${Math.abs(a)}%\u00a0${a < 0 ? 'less' : 'more'}`,
-      status: as, compare: Math.abs(a) < 10 ? 'for the time of day' : 'than usual',
+      value: a == null ? '–' : Math.abs(a) < 10 ? 'Normal' : `${Math.abs(a)}%\u00a0${a < 0 ? 'less' : 'more'}`,
+      status: as, compare: a == null ? 'No camera yet' : Math.abs(a) < 10 ? 'for the time of day' : 'than usual',
       says: as === 'ok' ? '' : `Birds are moving ${Math.abs(a)}% less than usual.`,
     });
 

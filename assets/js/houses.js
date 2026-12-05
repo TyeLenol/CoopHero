@@ -322,6 +322,8 @@
       if (y == null || d === y) return 'same as yesterday';
       return d > y ? `${d - y} more than yesterday` : `${y - d} fewer than yesterday`;
     }
+    if (key === 'water' && f.water[last] == null) return 'Log today to see this';
+    if (key === 'heat' && f.tMax[last] == null) return 'No sensor in this house yet';
     if (key === 'water') {
       const prev = f.water.slice(Math.max(0, last - 3), last).filter((v) => v != null);
       const avg = prev.reduce((s, v) => s + v, 0) / (prev.length || 1);
@@ -367,7 +369,7 @@
     ['deaths', 'water', 'feed', 'heat', 'eggs'].forEach((k) => {
       const x = m.get(k);
       if (!x) return;
-      const [tone, word] = TONE[x.status] || TONE.ok;
+      const [tone, word] = x.status === 'missing' && x.source === 'sensor' && x.key === 'heat' ? ['missing', 'No sensor'] : TONE[x.status] || TONE.ok;
       const tile = el('article', 'hv-tile ' + tone);
       const top = el('div', 'hv-tile-top');
       top.append(el('h3', '', x.label.replace(/ today$/, '')), el('span', 'hv-src', SRC_WORD[x.source]));
@@ -513,6 +515,13 @@
     }
 
     const camsHere = cams.camerasIn(house);
+    if (!camsHere.length) {
+      // A house added in Settings has no cameras yet.
+      const none = el('div', 'hv-camera hv-nocam');
+      none.append(el('h2', '', 'No cameras yet'), el('p', 'hv-muted', 'The daily log still works. Once cameras are fitted here, they show on this page.'));
+      wrap.append(box, none);
+      return wrap;
+    }
     let cur = (i.camera && cams.find(i.camera)) || live(camsHere[0].id)[0] || camsHere[0];
     const view = el('figure', 'hv-camera');
     const holder = el('div');

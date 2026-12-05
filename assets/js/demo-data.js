@@ -193,3 +193,54 @@ window.COOPHERO_DEMO = {
     },
   },
 };
+
+// The farmer's own houses from Settings (settings.html > Houses and flocks),
+// applied before any page reads the data: renamed, removed, added, or
+// switched between broilers and layers. Saved as settings.flocks, keyed by
+// the house's first name ("House A") or "new-…" for a house added there.
+(function () {
+  let own;
+  try {
+    own = (JSON.parse(localStorage.getItem('coophero:settings')) || {}).flocks || {};
+  } catch {
+    return;
+  }
+  let d = window.COOPHERO_DEMO;
+  const empty = () => Array(7).fill(null);
+  Object.entries(own).forEach(([id, s]) => {
+    if (s.removed) {
+      const cams = d.cameras.filter((c) => c.house === id).map((c) => c.id);
+      d.cameras = d.cameras.filter((c) => c.house !== id);
+      d.alerts = d.alerts.filter((a) => !cams.includes(a.camera));
+      delete d.flocks[id];
+      delete d.houseInfo[id];
+      return;
+    }
+    // A new house has no cameras or sensors yet: only what gets logged.
+    const f = d.flocks[id] || (d.flocks[id] = {
+      type: 'broiler', deadBefore: 0, days: 42, deaths: empty(), feed: empty(), water: empty(),
+      tMax: empty(), hot: empty(), activity: null, logged: null, added: true,
+    });
+    if (s.type) f.type = s.type;
+    if (s.breed) f.breed = s.breed;
+    if (Number(s.placed) > 0) f.placed = Number(s.placed);
+    if (Number(s.days) > 0) f.days = Number(s.days);
+    const age = Number(s.age) > 0 ? Number(s.age) : null;
+    if (f.type === 'layer') {
+      f.week = age || f.week || 20;
+      f.eggs = f.eggs || empty();
+      delete f.day;
+    } else {
+      f.day = age || f.day || 1;
+      delete f.eggs;
+      delete f.week;
+    }
+  });
+  // Renames last: swap the old name for the new one everywhere it is written.
+  Object.entries(own).forEach(([id, s]) => {
+    const name = (s.name || '').trim();
+    if (s.removed || !name || name === id || !d.flocks[id]) return;
+    d = JSON.parse(JSON.stringify(d).split(JSON.stringify(id).slice(1, -1)).join(JSON.stringify(name).slice(1, -1)));
+  });
+  window.COOPHERO_DEMO = d;
+})();
