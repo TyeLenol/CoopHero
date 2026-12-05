@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="coophero">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="CoopHero helps poultry farmers detect sick or underperforming chickens early with computer vision and AI, reducing outbreaks and losses."
+      content="CoopHero puts cameras in poultry houses and flags sick or underperforming birds before an outbreak spreads. For farmers who want fewer losses and investors backing African poultry."
     />
-    <meta name="theme-color" content="#113322" />
-    <title>CoopHero | Early Chicken Disease Detection</title>
+    <meta name="theme-color" content="#f4efe4" />
+    <title>CoopHero | Camera monitoring for poultry houses</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Manrope:wght@400;500;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="assets/css/style.css" />
@@ -20,199 +20,414 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="topbar" data-enter>
+    <header class="topbar">
       <div class="container topbar-inner">
-        <a class="brand" href="#" aria-label="CoopHero home">
-          <span class="brand-mark" aria-hidden="true">CH</span>
-          <span class="brand-text">CoopHero</span>
+        <a class="wordmark" href="index.html" aria-label="CoopHero home">
+          <span class="wordmark-box" aria-hidden="true">CH</span>
+          CoopHero
         </a>
         <nav class="topnav" aria-label="Primary">
-          <a href="#problem">Problem</a>
-          <a href="#solution">Solution</a>
+          <a href="#how">How it works</a>
+          <a href="#farmers">For farmers</a>
+          <a href="#investors">For investors</a>
           <a href="#roadmap">Roadmap</a>
-          <a href="login.html">Sign in</a>
-          <a href="#contact" class="btn btn-small">Request Demo</a>
+          <a href="login.html" class="topnav-signin">Sign in</a>
+          <a href="#contact" class="btn btn-small">Request a pilot</a>
         </nav>
       </div>
     </header>
 
     <main id="main">
+      <!-- Hero -->
       <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-bg" aria-hidden="true"></div>
         <div class="container hero-grid">
-          <div class="hero-copy" data-enter>
-            <p class="eyebrow">AI Poultry Health Monitoring</p>
-            <h1 id="hero-title">
-              Stop disease spread before it wipes out your flock performance.
-            </h1>
+          <div class="hero-copy">
+            <p class="kicker">Poultry house monitoring &middot; Built for Ghanaian farms</p>
+            <h1 id="hero-title">Find the sick bird before it becomes a sick flock.</h1>
             <p class="lead">
-              CoopHero uses computer vision and AI to track each chicken, flag early signs of sickness
-              or underperformance, and alert farmers before one issue becomes a full outbreak.
+              CoopHero puts cameras over the litter and watches how every bird moves, eats and
+              drinks. When a bird goes quiet, the farmer gets a message naming the house and the
+              spot to check, often days before symptoms are obvious on a walk-through.
             </p>
             <div class="hero-actions">
-              <a class="btn" href="#contact">Request Demo</a>
-              <a class="btn btn-ghost" href="#how">See How It Works</a>
+              <a class="btn" href="#contact">Request a pilot</a>
+              <a class="btn btn-outline" href="#investors">Investor overview</a>
             </div>
+            <p class="hero-note">
+              Already a pilot farm? <a href="login.html">Sign in to your dashboard</a>.
+            </p>
           </div>
 
-          <aside class="hero-panel" data-enter>
-            <h2>Why this matters now</h2>
-            <ul>
-              <li>Late detection leads to infection chains across houses.</li>
-              <li>Lower egg-laying rates quietly reduce daily revenue.</li>
-              <li>Medicine costs rise when treatment starts too late.</li>
-              <li>Unsafe meat losses hurt both profit and trust.</li>
+          <figure class="hero-figure">
+            <img
+              src="assets/img/broiler-house-inspection.jpg"
+              alt="A farm worker crouches among thousands of white broiler chickens in a long, lit poultry house."
+              width="1280"
+              height="850"
+            />
+            <div class="alert-chip" aria-hidden="true">
+              <span class="alert-chip-label">Alert &middot; House 2, bay C</span>
+              <strong>3 birds inactive for 4 h</strong>
+              <span class="alert-chip-meta">Near drinker line 4 &middot; 06:42</span>
+            </div>
+            <figcaption>
+              One worker, thousands of birds. Photo:
+              <a href="https://commons.wikimedia.org/wiki/File:20130822-OC-RBN-2957_(9682285258).jpg">USDA</a>,
+              public domain.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Numbers -->
+      <section class="numbers" aria-labelledby="numbers-title">
+        <div class="container">
+          <h2 id="numbers-title" class="visually-hidden">The problem in numbers</h2>
+          <dl class="numbers-grid">
+            <div>
+              <dt>~20%</dt>
+              <dd>
+                of the world's livestock production is lost to animal disease every year.
+                <a href="https://www.woah.org/app/uploads/2024/01/en-woah-saf-vision-paper-final.pdf">WOAH</a>
+              </dd>
+            </div>
+            <div>
+              <dt>95%+</dt>
+              <dd>
+                of the chicken eaten in Ghana is imported, according to the Minister of Food and
+                Agriculture (Nov 2025).
+                <a href="https://www.ghanaweb.com/GhanaHomePage/business/Ghana-spends-400-million-annually-on-chicken-imports-Agric-minister-2009567">GhanaWeb</a>
+              </dd>
+            </div>
+            <div>
+              <dt>$400M</dt>
+              <dd>
+                a year spent by Ghana on chicken imports that local farms could supply.
+                <a href="https://www.ghanaweb.com/GhanaHomePage/business/Ghana-spends-400-million-annually-on-chicken-imports-Agric-minister-2009567">GhanaWeb</a>
+              </dd>
+            </div>
+            <div>
+              <dt>142.7M t</dt>
+              <dd>
+                of poultry meat forecast for 2023, the most produced meat on earth.
+                <a href="https://www.fao.org/3/cc9074en/cc9074en.pdf">FAO Food Outlook</a>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- Problem -->
+      <section id="problem" class="section" aria-labelledby="problem-title">
+        <div class="container split">
+          <figure class="photo">
+            <img
+              src="assets/img/farmer-mixed-flock.jpg"
+              alt="A farmer sits with water containers in a crowded timber house of mixed-colour chickens."
+              width="1280"
+              height="848"
+              loading="lazy"
+            />
+            <figcaption>
+              Photo:
+              <a href="https://commons.wikimedia.org/wiki/File:Farmer_feeding_his_poultry.jpg">Emmanuel Ssekaggo</a>,
+              <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+            </figcaption>
+          </figure>
+          <div class="prose">
+            <p class="kicker">The problem</p>
+            <h2 id="problem-title">Nobody can watch every bird, every hour.</h2>
+            <p>
+              A sick chicken rarely looks sick at first. It eats a little less, stands near the wall,
+              and stops following the flock to the drinkers. By the time it is visibly ill on the
+              morning walk, the birds around it may already be infected.
+            </p>
+            <ul class="ticks">
+              <li><strong>Mortality</strong> climbs when treatment starts late.</li>
+              <li><strong>Laying rate</strong> drops quietly, and so does daily income.</li>
+              <li><strong>Medicine bills</strong> grow when the whole house has to be treated.</li>
+              <li><strong>Condemned meat</strong> hurts margins and buyer trust.</li>
             </ul>
-          </aside>
-        </div>
-      </section>
-
-      <section id="problem" class="section section-problem reveal" aria-labelledby="problem-title">
-        <div class="container section-grid">
-          <div>
-            <p class="eyebrow">The Farm Reality</p>
-            <h2 id="problem-title">No farmer can manually monitor every bird, every hour.</h2>
-          </div>
-          <div class="problem-cards">
-            <article class="card">
-              <h3>Hidden early symptoms</h3>
-              <p>
-                Subtle behavior changes can be missed until visible sickness appears, often when
-                spread has already started.
-              </p>
-            </article>
-            <article class="card">
-              <h3>Outbreak amplification</h3>
-              <p>
-                One undetected chicken can infect many others quickly, especially in dense flock
-                environments.
-              </p>
-            </article>
-            <article class="card">
-              <h3>Operational losses</h3>
-              <p>
-                Delayed action affects feed efficiency, laying rate, medication budgets, and meat
-                safety outcomes.
-              </p>
-            </article>
           </div>
         </div>
       </section>
 
-      <section id="solution" class="section reveal" aria-labelledby="solution-title">
+      <!-- How it works -->
+      <section id="how" class="section section-alt" aria-labelledby="how-title">
         <div class="container">
-          <p class="eyebrow">The CoopHero Approach</p>
-          <h2 id="solution-title">Computer vision that watches continuously, so your team can act early.</h2>
-          <div class="pillars">
-            <article class="pillar">
-              <h3>Track each bird behavior</h3>
-              <p>
-                Movement and activity patterns are monitored to surface birds that look weak,
-                isolated, or unusually inactive.
-              </p>
-            </article>
-            <article class="pillar">
-              <h3>Detect underperformance signals</h3>
-              <p>
-                AI models highlight patterns linked to poor health or reduced productivity before
-                severe signs become visible.
-              </p>
-            </article>
-            <article class="pillar">
-              <h3>Deliver practical farm alerts</h3>
-              <p>
-                Farmers receive clear flags to inspect, isolate, or intervene quickly, reducing
-                spread risk and treatment delay.
-              </p>
-            </article>
+          <div class="section-head">
+            <p class="kicker">How it works</p>
+            <h2 id="how-title">Cameras watch. Software spots the outliers. You get a short list.</h2>
           </div>
-        </div>
-      </section>
-
-      <section id="how" class="section section-how reveal" aria-labelledby="how-title">
-        <div class="container">
-          <p class="eyebrow">How It Works</p>
-          <h2 id="how-title">Observe. Analyze. Alert.</h2>
-          <ol class="flow">
+          <ol class="steps">
             <li>
-              <span class="step">01</span>
-              <h3>Observe</h3>
-              <p>Cameras capture flock activity inside poultry houses.</p>
-            </li>
-            <li>
-              <span class="step">02</span>
-              <h3>Analyze</h3>
+              <span class="step-num">01</span>
+              <h3>Watch</h3>
               <p>
-                AI evaluates movement and behavior signatures to detect potential disease or
-                underperformance.
+                Low-cost cameras mounted along the house record the flock around the clock. Video
+                is processed on site, so a weak internet connection doesn't stop monitoring.
               </p>
             </li>
             <li>
-              <span class="step">03</span>
+              <span class="step-num">02</span>
+              <h3>Compare</h3>
+              <p>
+                Computer vision tracks movement, feeding and drinking. Each bird's behaviour is
+                compared with the rest of the flock and with that house's normal day.
+              </p>
+            </li>
+            <li>
+              <span class="step-num">03</span>
               <h3>Alert</h3>
               <p>
-                Farmers get early, actionable alerts for targeted checks and faster response.
+                When something looks wrong, the farm manager gets a message by SMS or in the
+                dashboard: which house, which bay, what changed and when.
               </p>
             </li>
           </ol>
+          <figure class="photo photo-wide">
+            <img
+              src="assets/img/chick-drinker-line.jpg"
+              alt="Young chicks gathered along a red nipple drinker line in a grower house."
+              width="1280"
+              height="852"
+              loading="lazy"
+            />
+            <figcaption>
+              Drinker and feeder lines are where early changes show first. Photo:
+              <a href="https://commons.wikimedia.org/wiki/File:Baby_chickens_in_a_grower_broiler_house._(25112103855).jpg">USDA NRCS Texas</a>,
+              public domain.
+            </figcaption>
+          </figure>
         </div>
       </section>
 
-      <section id="roadmap" class="section reveal" aria-labelledby="roadmap-title">
-        <div class="container">
-          <p class="eyebrow">System Roadmap</p>
-          <h2 id="roadmap-title">CoopHero starts with chicken health, then expands into full farm intelligence.</h2>
-          <div class="roadmap-grid">
-            <article class="roadmap-card">
-              <h3>Feed Tracker</h3>
-              <p>Monitor feed flow and consumption patterns to identify waste and stress events.</p>
-              <span class="tag">Coming soon</span>
-            </article>
-            <article class="roadmap-card">
-              <h3>Water Tracker</h3>
-              <p>Track water access and dips in drinking behavior that can indicate health risk.</p>
-              <span class="tag">Coming soon</span>
-            </article>
-            <article class="roadmap-card">
-              <h3>Mortality and Health Alerts</h3>
-              <p>Unified risk signals and mortality trends for faster intervention planning.</p>
-              <span class="tag">Coming soon</span>
-            </article>
-            <article class="roadmap-card">
-              <h3>Egg Tracking and Counting</h3>
-              <p>Future productivity visibility to connect bird health insights with egg outcomes.</p>
-              <span class="tag">Future module</span>
-            </article>
-          </div>
-          <p class="scope-note">
-            Current focus: chickens. Long-term vision: a flexible animal monitoring platform that can
-            support additional livestock categories.
-          </p>
-        </div>
-      </section>
-
-      <section id="contact" class="section cta reveal" aria-labelledby="cta-title">
-        <div class="container cta-inner">
-          <div>
-            <p class="eyebrow">Early Stage Collaboration</p>
-            <h2 id="cta-title">Build the future of proactive poultry care with CoopHero.</h2>
+      <!-- Farmers -->
+      <section id="farmers" class="section" aria-labelledby="farmers-title">
+        <div class="container split split-reverse">
+          <div class="prose">
+            <p class="kicker">For farmers</p>
+            <h2 id="farmers-title">Made for working farms, not research labs.</h2>
             <p>
-              We are building the first release focused on early detection and practical farm alerts.
-              Partner with us to shape pilot workflows and dashboard priorities.
+              We are designing CoopHero with small and mid-sized poultry farms in Ghana, where a
+              single disease event can wipe out a season's profit. That means plain alerts, simple
+              hardware, and a price that pays for itself in birds saved.
+            </p>
+            <ul class="ticks">
+              <li>Alerts in plain language, by SMS or in the dashboard.</li>
+              <li>Works on unreliable power and patchy internet.</li>
+              <li>A daily flock summary you can share with your vet.</li>
+              <li>No change to how you feed, water or house your birds.</li>
+            </ul>
+            <p class="prose-links">
+              <a href="#contact">Join the pilot</a>
+              <a href="login.html">Pilot farm sign-in</a>
             </p>
           </div>
-          <a class="btn btn-large" href="mailto:team@coophero.example">Request a Pilot Conversation</a>
+          <div class="photo-pair">
+            <figure class="photo">
+              <img
+                src="assets/img/farmer-feeding-layers.jpg"
+                alt="A farmer fills a yellow feeder surrounded by brown laying hens in a timber poultry house."
+                width="1280"
+                height="848"
+                loading="lazy"
+              />
+              <figcaption>
+                Photo:
+                <a href="https://commons.wikimedia.org/wiki/File:Farmer_feeding_his_poultry_01.jpg">Emmanuel Ssekaggo</a>,
+                <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+              </figcaption>
+            </figure>
+            <figure class="photo">
+              <img
+                src="assets/img/farmer-ghana.jpg"
+                alt="A woman poultry farmer in Ghana stands beside a slatted wooden coop with chickens inside."
+                width="1280"
+                height="960"
+                loading="lazy"
+              />
+              <figcaption>
+                Photo:
+                <a href="https://commons.wikimedia.org/wiki/File:Chicken_farmer_in_Ghana_(5926941911).jpg">USAID Africa Bureau</a>,
+                public domain.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Investors -->
+      <section id="investors" class="section section-ink" aria-labelledby="investors-title">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">For investors</p>
+            <h2 id="investors-title">Local poultry is a food-security priority. Disease is what holds it back.</h2>
+          </div>
+          <div class="investor-grid">
+            <article>
+              <h3>Why now</h3>
+              <p>
+                Ghana's government is pushing to replace imported chicken with local production.
+                New and expanding farms need to keep mortality down to compete with imports on
+                price, and they can't afford a vet in every house.
+              </p>
+            </article>
+            <article>
+              <h3>What we sell</h3>
+              <p>
+                A camera kit per poultry house plus a monthly monitoring subscription. Revenue
+                grows with every house a farm adds, and the same hardware later carries feed,
+                water and egg tracking.
+              </p>
+            </article>
+            <article>
+              <h3>Where we are</h3>
+              <p>
+                Pre-seed. The farm dashboard, live camera view and house pages are built and
+                running. Next is a paid pilot on partner farms to measure mortality and
+                medicine savings against untreated houses.
+              </p>
+            </article>
+            <article>
+              <h3>The bigger picture</h3>
+              <p>
+                Chickens first, because they are the fastest-growing protein in West Africa. The
+                same behaviour models extend to pigs, goats and other livestock housed indoors.
+              </p>
+            </article>
+          </div>
+          <div class="investor-links">
+            <a class="btn btn-light" href="#contact">Talk to the founders</a>
+            <a href="https://github.com/TyeLenol/CoopHero/blob/main/reports/Poultry%20house%20monitoring%20page%20design.md">Read our product research</a>
+            <a href="https://github.com/TyeLenol/CoopHero">View the code on GitHub</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Roadmap -->
+      <section id="roadmap" class="section" aria-labelledby="roadmap-title">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">Roadmap</p>
+            <h2 id="roadmap-title">Bird health first. Then the whole house.</h2>
+          </div>
+          <div class="roadmap">
+            <ol class="roadmap-list">
+              <li class="is-now">
+                <span class="roadmap-when">Now</span>
+                <div>
+                  <h3>Early illness alerts</h3>
+                  <p>Behaviour tracking and alerts for inactive, isolated or weak birds.</p>
+                </div>
+              </li>
+              <li>
+                <span class="roadmap-when">Next</span>
+                <div>
+                  <h3>Water tracking</h3>
+                  <p>Drinking drops are one of the earliest signs of disease and heat stress.</p>
+                </div>
+              </li>
+              <li>
+                <span class="roadmap-when">Next</span>
+                <div>
+                  <h3>Feed tracking</h3>
+                  <p>Spot feed waste, blocked lines and appetite changes across the flock.</p>
+                </div>
+              </li>
+              <li>
+                <span class="roadmap-when">Later</span>
+                <div>
+                  <h3>Mortality and egg counts</h3>
+                  <p>Automatic daily counts linked to the health data behind them.</p>
+                </div>
+              </li>
+            </ol>
+            <figure class="photo">
+              <img
+                src="assets/img/chick-drinking-water.jpg"
+                alt="A week-old chick stands beside a black cup of drinking water on a farm in Kenya."
+                width="1280"
+                height="901"
+                loading="lazy"
+              />
+              <figcaption>
+                Photo:
+                <a href="https://commons.wikimedia.org/wiki/File:Week_old_chick_drinking_water_in_Kenya.jpg">Yganyana</a>,
+                <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact -->
+      <section id="contact" class="section section-alt contact" aria-labelledby="contact-title">
+        <div class="container contact-inner">
+          <div>
+            <p class="kicker">Get in touch</p>
+            <h2 id="contact-title">Run a pilot with us, or join the round.</h2>
+            <p>
+              We're looking for poultry farms in Ghana to test CoopHero in one or two houses, and
+              for investors who know agriculture in West Africa. Tell us who you are and we'll
+              reply within two working days.
+            </p>
+          </div>
+          <div class="contact-actions">
+            <a
+              class="btn btn-large"
+              href="https://github.com/TyeLenol/CoopHero/issues/new?title=Pilot%20request%3A%20%5Byour%20farm%5D&amp;body=Farm%20location%3A%0AHouses%20and%20bird%20count%3A%0ABest%20way%20to%20reach%20you%3A"
+              >Request a pilot</a
+            >
+            <a
+              class="btn btn-large btn-outline"
+              href="https://github.com/TyeLenol/CoopHero/issues/new?title=Investor%20enquiry&amp;body=Name%20and%20firm%3A%0ABest%20way%20to%20reach%20you%3A"
+              >Investor enquiry</a
+            >
+          </div>
         </div>
       </section>
     </main>
 
     <footer class="footer">
-      <div class="container footer-inner">
-        <p>CoopHero concept project for AI-enabled poultry health detection.</p>
-        <p>Chicken-first today. Scalable livestock intelligence tomorrow.</p>
+      <div class="container footer-grid">
+        <div>
+          <p class="wordmark wordmark-footer">
+            <span class="wordmark-box" aria-hidden="true">CH</span>
+            CoopHero
+          </p>
+          <p>Camera monitoring for poultry houses, built for farms in Ghana.</p>
+        </div>
+        <nav aria-label="Footer">
+          <h2>Site</h2>
+          <ul>
+            <li><a href="#how">How it works</a></li>
+            <li><a href="#farmers">For farmers</a></li>
+            <li><a href="#investors">For investors</a></li>
+            <li><a href="login.html">Sign in</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Resources">
+          <h2>Resources</h2>
+          <ul>
+            <li><a href="https://github.com/TyeLenol/CoopHero">Source code</a></li>
+            <li>
+              <a href="https://github.com/TyeLenol/CoopHero/blob/main/reports/Poultry%20house%20monitoring%20page%20design.md">Product research report</a>
+            </li>
+            <li><a href="https://www.woah.org/en/animal-health-receives-as-little-as-0-6-percent-of-global-health-spending-despite-mounting-disease-crises-new-report-warns/">WOAH: State of animal health</a></li>
+            <li><a href="https://www.fao.org/statistics/highlights-archive/highlights-detail/agricultural-production-statistics-2010-2023">FAO: production statistics</a></li>
+          </ul>
+        </nav>
+        <div class="footer-credits">
+          <h2>Photo credits</h2>
+          <p>
+            Photos from Wikimedia Commons by USDA, USDA NRCS Texas and USAID Africa Bureau (public
+            domain), and by Emmanuel Ssekaggo and Yganyana under
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Each photo
+            links to its source.
+          </p>
+        </div>
       </div>
     </footer>
-
-    <script src="assets/js/main.js"></script>
   </body>
 </html>
