@@ -1,6 +1,7 @@
 // Settings page: farm details, flocks, daily log, alerts, normal ranges,
-// account and this device's data. Settings are kept in this browser under
-// CoopFarm.SETTINGS_KEY; farm.js reads them on every page.
+// account and the farm's data. Settings are kept in this browser under
+// CoopFarm.SETTINGS_KEY (farm.js reads them on every page) and copied to the
+// farm's account by sync.js.
 (function () {
   const { $, el, toast, ready, ok, demo } = window.CoopShell;
   if (!ok) return;
@@ -42,6 +43,7 @@
     all[part] = value;
     try {
       localStorage.setItem(F.SETTINGS_KEY, JSON.stringify(all));
+      window.CoopSync?.changed();
       return true;
     } catch {
       toast('Could not save: this browser is blocking storage.');
@@ -201,6 +203,7 @@
         return [r ? r[1] + k.slice(r[0].length) : k, v];
       }));
       localStorage.setItem(F.LOG_KEY, JSON.stringify(moved));
+      window.CoopSync?.changed();
     } catch {
       /* no logs to move */
     }
@@ -386,13 +389,27 @@
     }
   }
 
+  // Where the data lives: the farm's account (sync.js) or only this browser.
+  const SYNC = {
+    synced: 'Saved to your farm account, so every phone signed in to this farm sees the same logs. Last checked {t}.',
+    syncing: 'Saving to your farm account…',
+    offline: 'Offline. Changes are kept on this phone and sent when it is back online.',
+    error: 'Could not reach your farm account. Changes are kept on this phone and sent later.',
+    setup: 'Saved on this device only: the farm database is not set up yet.',
+    demo: 'Demo: changes stay in this browser.',
+  };
+  const shared = () => window.CoopSync && ['synced', 'syncing', 'offline', 'error'].includes(window.CoopSync.status());
   function fillData() {
     const n = Object.keys(readLogs()).length;
-    $('data-count').textContent = n
-      ? `${n} daily ${n === 1 ? 'log' : 'logs'} saved on this device.`
-      : 'No logs saved on this device yet.';
+    const where = shared() ? 'for this farm' : 'on this device';
+    $('data-count').textContent = n ? `${n} daily ${n === 1 ? 'log' : 'logs'} saved ${where}.` : `No logs saved ${where} yet.`;
+    $('data-clear-note').textContent = `Removes daily logs and alerts marked fixed ${where}.`;
     $('data-csv').disabled = !n;
+    const s = window.CoopSync?.status();
+    const t = window.CoopSync?.checked()?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    if (SYNC[s]) $('sync-status').textContent = SYNC[s].replace('{t}', t || 'just now');
   }
+  window.addEventListener('coop:sync', fillData);
 
   const cell = (v) => {
     const s = v == null ? '' : String(v);
@@ -418,16 +435,18 @@
   });
 
   $('data-clear').addEventListener('click', () => {
-    if (!window.confirm('Clear all daily logs and fixes saved on this device? This cannot be undone.')) return;
+    if (!window.confirm(`Clear all daily logs and fixes ${shared() ? 'for the whole farm, on every phone' : 'saved on this device'}? This cannot be undone.`)) return;
     localStorage.removeItem(F.LOG_KEY);
-    localStorage.removeItem('coophero:fixed');
+    localStorage.removeItem(window.CoopShell.key('fixed'));
+    window.CoopSync?.changed();
     fillData();
-    toast('Logs and fixes cleared from this device.');
+    toast(shared() ? 'Logs and fixes cleared for the farm.' : 'Logs and fixes cleared from this device.');
   });
 
   $('data-reset').addEventListener('click', () => {
     if (!window.confirm('Put every setting back to its default?')) return;
     localStorage.removeItem(F.SETTINGS_KEY);
+    window.CoopSync?.changed();
     fillAll();
     toast('Settings reset to the defaults.');
   });

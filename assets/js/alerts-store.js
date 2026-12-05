@@ -1,9 +1,9 @@
 // Alert state shared by Overview, Houses and Alerts. An alert is New until
-// someone marks it fixed. Fixes are kept in this browser until there is a
-// backend. Exposes window.CoopAlerts.
+// someone marks it fixed. Fixes are kept in this browser and copied to the
+// farm's database by sync.js. Exposes window.CoopAlerts.
 (function () {
   const data = window.COOPHERO_DEMO;
-  const KEY = 'coophero:fixed';
+  const KEY = window.CoopShell.key('fixed');
 
   function load() {
     try {
@@ -27,9 +27,10 @@
 
   function fix(id, by) {
     const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-    saved = { ...load(), [id]: { by: by || 'you', at: now } };
+    saved = { ...load(), [id]: { by: by || window.CoopShell.who || 'you', at: now } };
     try {
       localStorage.setItem(KEY, JSON.stringify(saved));
+      window.CoopSync?.changed();
     } catch {
       /* storage unavailable: the fix lasts until the page reloads */
     }

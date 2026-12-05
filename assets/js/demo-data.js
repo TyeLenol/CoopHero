@@ -201,7 +201,7 @@ window.COOPHERO_DEMO = {
 (function () {
   let own;
   try {
-    own = (JSON.parse(localStorage.getItem('coophero:settings')) || {}).flocks || {};
+    own = (JSON.parse(localStorage.getItem(window.CoopShell.key('settings'))) || {}).flocks || {};
   } catch {
     return;
   }

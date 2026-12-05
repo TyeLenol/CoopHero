@@ -24,8 +24,6 @@
     }, 2400);
   }
 
-  window.CoopShell = { $, el, toast, ready: Promise.resolve(null), ok: false, demo: false };
-
   // ---------- Demo mode ----------
   // dashboard.html?demo opens the dashboard with sample data and no sign-in.
   // The choice is kept for this browser tab so Live and Houses stay in the demo.
@@ -34,6 +32,13 @@
     sessionStorage.setItem(DEMO_KEY, '1');
   }
   const demo = sessionStorage.getItem(DEMO_KEY) === '1';
+
+  // Storage key for farm data (settings, log, fixed). The demo keeps its own
+  // copy so trying it never mixes sample logs into a real farm.
+  const key = (name) => (demo ? `coophero:demo:${name}` : `coophero:${name}`);
+
+  // who: the signed-in person's name for "Logged by" (email before the @).
+  window.CoopShell = { $, el, toast, key, who: '', ready: Promise.resolve(null), ok: false, demo: false };
 
   let leaving = false;
   function toLogin() {
@@ -81,6 +86,7 @@
     window.CoopShell.ready = requireSession().then((session) => {
       if (!session) return null;
       const email = session.user.email || '';
+      window.CoopShell.who = email.split('@')[0];
       $('account-button').textContent = email.charAt(0).toUpperCase() || '?';
       $('account-button').setAttribute('aria-label', 'Account: ' + email);
       document.body.hidden = false;

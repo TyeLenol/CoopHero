@@ -11,11 +11,11 @@
 // Cobb 500 / Hy-Line Brown tables in before relying on them.
 (function () {
   const data = window.COOPHERO_DEMO;
-  const KEY = 'coophero:log';
+  const KEY = window.CoopShell.key('log');
 
   // Farm settings from settings.html, kept in this browser. Anything not
   // saved there uses these defaults.
-  const SETTINGS_KEY = 'coophero:settings';
+  const SETTINGS_KEY = window.CoopShell.key('settings');
   const DEFAULTS = {
     farm: { name: '', town: '', region: '' },
     flocks: {}, // house -> { name, type, breed, placed, age, days, removed }; applied in demo-data.js
@@ -112,9 +112,10 @@
 
   function save(house, entry) {
     const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-    const logs = { ...loadLogs(), [`${house}|${today()}`]: { ...entry, by: entry.by || 'you', at: now } };
+    const logs = { ...loadLogs(), [`${house}|${today()}`]: { ...entry, by: entry.by || window.CoopShell.who || 'you', at: now } };
     try {
       localStorage.setItem(KEY, JSON.stringify(logs));
+      window.CoopSync?.changed();
     } catch {
       /* storage unavailable: nothing is kept */
     }
