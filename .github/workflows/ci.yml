@@ -55,6 +55,8 @@ jobs:
           curl -fsS http://localhost:8080/house.html | grep -q "House | CoopHero"
           curl -fsS http://localhost:8080/alerts.html | grep -q "Alerts | CoopHero"
           curl -fsS http://localhost:8080/alert.html | grep -q "Alert | CoopHero"
+          curl -fsS http://localhost:8080/reports.html | grep -q "Reports | CoopHero"
+          curl -fsS -o /dev/null http://localhost:8080/assets/js/reports.js
           curl -fsSI http://localhost:8080/assets/js/houses.js | grep -qi "cache-control: no-cache"
           echo "Site, CSS and JS all served OK"
       - name: Show container logs on failure

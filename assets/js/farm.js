@@ -17,8 +17,10 @@
 
   // Approximate feed guide, g per bird per day.
   const BROILER_FEED = [[0, 12], [7, 35], [14, 75], [21, 115], [28, 155], [35, 185], [42, 210]];
-  const LAYER_FEED = 112; // in lay, about 105-120 g per hen
-  const LAYER_LAY = 94; // hen-day % around week 25-35
+  // Layers by week of age: feed (g per hen) while growing and in lay, about
+  // 105-120 g in lay, and hen-day % laying, about 94% around weeks 25-35.
+  const LAYER_FEED = [[0, 10], [4, 32], [8, 55], [12, 70], [16, 80], [18, 90], [22, 108], [25, 112], [80, 112]];
+  const LAYER_LAY = [[0, 0], [18, 0], [19, 12], [20, 50], [21, 75], [22, 87], [24, 93], [26, 95], [40, 93], [80, 80]];
 
   const today = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
   const fmt = (n) => Math.round(n).toLocaleString('en-GB');
@@ -29,15 +31,24 @@
     return v.length ? sum(v) / v.length : null;
   };
 
-  function guideFeed(f, dayOffset = 0) {
-    if (f.type === 'layer') return LAYER_FEED;
-    const d = f.day + dayOffset;
-    const i = BROILER_FEED.findIndex(([day]) => day >= d);
-    if (i <= 0) return BROILER_FEED[Math.max(i, 0)][1];
-    const [d0, g0] = BROILER_FEED[i - 1];
-    const [d1, g1] = BROILER_FEED[i];
-    return g0 + ((g1 - g0) * (d - d0)) / (d1 - d0);
+  // Straight-line reading of a [[x, y], ...] table, held flat past its ends.
+  function interp(table, x) {
+    const i = table.findIndex(([t]) => t >= x);
+    if (i === 0) return table[0][1];
+    if (i < 0) return table[table.length - 1][1];
+    const [x0, y0] = table[i - 1];
+    const [x1, y1] = table[i];
+    return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
   }
+
+  // Guide feed in g per bird per day for the flock's age.
+  function guideFeed(f, dayOffset = 0) {
+    if (f.type === 'layer') return interp(LAYER_FEED, f.week + dayOffset / 7);
+    return interp(BROILER_FEED, f.day + dayOffset);
+  }
+
+  // Guide hen-day % for a layer flock's age in weeks.
+  const guideLay = (week) => interp(LAYER_LAY, week);
 
   function loadLogs() {
     try {
@@ -93,7 +104,12 @@
   // missing), says (one sentence when it is off) and series (last 7 days).
   function metrics(house) {
     const f = flock(house);
-    if (!f) return null;
+    return f ? judge(f) : null;
+  }
+
+  // The same, for any flock-shaped window of days (history.js uses it to
+  // judge past days with the same rules).
+  function judge(f) {
     const last = f.deaths.length - 1;
     const alive = aliveSeries(f);
     const aliveNow = alive[last];
@@ -178,10 +194,13 @@
         eggs = { ...eggs, value: '–', compare: 'Not logged yet', status: 'missing' };
       } else {
         const lay = (100 * e) / aliveNow;
-        const s = lay < LAYER_LAY - 10 ? 'act' : lay < LAYER_LAY - 5 ? 'watch' : 'ok';
+        const g = guideLay(f.week);
+        // Hens only start laying around week 19; until the guide passes 50%
+        // the timing varies too much to judge.
+        const s = g < 50 ? 'ok' : lay < g - 10 ? 'act' : lay < g - 5 ? 'watch' : 'ok';
         eggs = {
           ...eggs, value: eggText(e), status: s,
-          compare: `${Math.round(lay)}% laid (guide ${LAYER_LAY}%)`,
+          compare: `${Math.round(lay)}% laid (guide ${Math.round(g)}%)`,
           says: s === 'ok' ? '' : `Only ${Math.round(lay)}% of hens laid today.`,
         };
       }
@@ -228,5 +247,8 @@
     };
   }
 
-  window.CoopFarm = { flock, metrics, worst, notLogged, totals, save, ageText, kindText, eggText, fmt, aliveSeries, guideFeed, BAG_KG, CRATE };
+  window.CoopFarm = {
+    flock, metrics, judge, worst, notLogged, totals, save, ageText, kindText, eggText, fmt,
+    aliveSeries, guideFeed, guideLay, BAG_KG, CRATE,
+  };
 })();
