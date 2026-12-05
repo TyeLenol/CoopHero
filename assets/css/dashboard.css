@@ -2,13 +2,15 @@
    Same look as the homepage: flat paper and ink, hairline rules, near-square
    corners, no gradients or shadows. Archivo for headings and numbers,
    Public Sans for reading, IBM Plex Mono for labels and machine data. */
-:root {
+/* Light colours. The print preview keeps them in dark mode too, so it looks like paper. */
+:root,
+:root[data-theme="dark"] .pd-preview {
   --paper: #f4efe4;
   --paper-deep: #e9e1d0;
   --white: #fffdf8;
   --ink: #1d211c;
   --ink-soft: #4a4f47;
-  --muted: #6f6e65;
+  --muted: #636259;
   --rule: #d9d0bd;
   --field: #2d5a3d;
   --barn: #b23a1c;
@@ -22,10 +24,78 @@
   --box-watch: #e3b23c;
   --box-alert: #e2553a;
 
+  /* dark text on yellow, and on the camera's green labels, in both looks */
+  --on-bright: #1d211c;
+
+  /* text on filled red/green buttons and labels */
+  --on-accent: #fff;
+  --danger: #c5221f;
+  --danger-bg: #fce8e6;
+  --bad-bg: #f3ddd4;
+  --warn-bg: #f6ead0;
+  --hot-bg: #f6e3dc;
+  --grid: #e2dccd;
+  --grid-strong: #cfc5b0;
+
+  /* frosted nav and menus */
+  --glass: rgb(255 253 248 / 55%);
+  --glass-strong: rgb(255 253 248 / 92%);
+  --glass-line: rgb(255 255 255 / 70%);
+  --glass-soft: rgb(255 255 255 / 45%);
+  --glass-hover: rgb(255 255 255 / 80%);
+  --shadow: rgb(29 33 28 / 10%);
+
+  /* one colour per house in charts */
+  --house-1: #2f6db5;
+  --house-2: #b8781a;
+  --house-3: #8150b3;
+  --house-4: #14958a;
+
+  color-scheme: light;
+
   --radius: 3px;
   --font-display: "Archivo", "Arial Narrow", sans-serif;
   --font-body: "Public Sans", "Segoe UI", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* Dark look: set by theme.js on <html data-theme="dark">.
+   Red and green are lighter so they read on the dark ground; filled
+   buttons then carry dark text (--on-accent) to keep contrast. */
+:root[data-theme="dark"] {
+  --paper: #161a16;
+  --paper-deep: #252b24;
+  --white: #1f241e;
+  --ink: #ece6d8;
+  --ink-soft: #bdb7a9;
+  --muted: #a39d90;
+  --rule: #3a4137;
+  --field: #6fb585;
+  --barn: #e8735a;
+  --barn-dark: #f0917c;
+  --straw: #e3b23c;
+  --amber: #e3b23c;
+  --band: #1e2b22;
+  --on-accent: #161a16;
+  --danger: #f28b82;
+  --danger-bg: #3a1f1c;
+  --bad-bg: #3d2119;
+  --warn-bg: #362d16;
+  --hot-bg: #3a221c;
+  --grid: #2e352c;
+  --grid-strong: #485045;
+  --glass: rgb(31 36 30 / 72%);
+  --glass-strong: rgb(31 36 30 / 96%);
+  --glass-line: rgb(255 255 255 / 8%);
+  --glass-soft: rgb(255 255 255 / 5%);
+  --glass-hover: rgb(255 255 255 / 12%);
+  --shadow: rgb(0 0 0 / 40%);
+  --house-1: #7aaef0;
+  --house-2: #e3a654;
+  --house-3: #b993ea;
+  --house-4: #4cc7b8;
+
+  color-scheme: dark;
 }
 
 * {
@@ -92,6 +162,16 @@ p {
   font-weight: 700;
 }
 
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .skip-link {
   position: absolute;
   top: -60px;
@@ -120,10 +200,10 @@ p {
   height: 60px;
   margin: 12px auto 0;
   padding: 0 14px;
-  border: 1px solid rgb(255 255 255 / 70%);
+  border: 1px solid var(--glass-line);
   border-radius: 18px;
-  background: rgb(255 253 248 / 55%);
-  box-shadow: 0 8px 32px rgb(29 33 28 / 10%);
+  background: var(--glass);
+  box-shadow: 0 8px 32px var(--shadow);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
 }
@@ -144,7 +224,7 @@ p {
   height: 30px;
   border-radius: 8px;
   background: var(--barn);
-  color: #fff;
+  color: var(--on-accent);
   font-family: var(--font-display);
   font-size: 12px;
   font-weight: 800;
@@ -162,7 +242,7 @@ p {
   gap: 2px;
   padding: 4px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 45%);
+  background: var(--glass-soft);
 }
 
 .nav-links a {
@@ -176,12 +256,12 @@ p {
 }
 
 .nav-links a[href]:hover {
-  background: rgb(255 255 255 / 80%);
+  background: var(--glass-hover);
   color: var(--ink);
 }
 
 .nav-links a[aria-current="page"] {
-  background: #fff;
+  background: var(--white);
   color: var(--field);
   box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
 }
@@ -202,7 +282,7 @@ p {
   border: 0;
   border-radius: 50%;
   background: var(--field);
-  color: #fff;
+  color: var(--on-accent);
   font-family: var(--font-display);
   font-weight: 800;
   cursor: pointer;
@@ -222,7 +302,7 @@ p {
   padding: 8px;
   border: 1px solid rgb(0 0 0 / 6%);
   border-radius: 16px;
-  background: rgb(255 253 248 / 92%);
+  background: var(--glass-strong);
   box-shadow: 0 12px 40px rgb(0 0 0 / 14%);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -247,13 +327,13 @@ p {
 }
 
 .menu-item.danger {
-  color: #c5221f;
+  color: var(--danger);
   font-weight: 600;
 }
 
 .menu-item.danger:hover,
 .menu-item.danger:focus-visible {
-  background: #fce8e6;
+  background: var(--danger-bg);
 }
 
 .menu-divider {
@@ -395,7 +475,7 @@ p {
   flex: none;
   border-radius: var(--radius);
   background: var(--field);
-  color: #fff;
+  color: var(--on-accent);
   font-family: var(--font-display);
   font-weight: 800;
 }
@@ -426,7 +506,7 @@ p {
 }
 
 .drawer-action.danger {
-  color: #c5221f;
+  color: var(--danger);
 }
 
 .drawer-open {
@@ -559,7 +639,7 @@ p {
 .btn-primary {
   border-color: var(--barn);
   background: var(--barn);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .btn-primary:hover {
@@ -864,8 +944,8 @@ p {
   top: calc(50% - 34px);
   left: 50%;
   padding: 1px 4px;
-  background: var(--box-alert);
-  color: #fff;
+  background: var(--barn);
+  color: var(--on-accent);
   font-family: var(--font-mono);
   font-size: 9.5px;
   white-space: nowrap;
@@ -874,7 +954,7 @@ p {
 
 .ev.watch .ev-label {
   background: var(--box-watch);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 .ev-cap {
@@ -966,7 +1046,7 @@ p {
   left: -2px;
   padding: 1px 4px;
   background: var(--box-ok);
-  color: #fff;
+  color: var(--on-bright);
   font-family: var(--font-mono);
   font-size: 9.5px;
   line-height: 1.4;
@@ -984,7 +1064,7 @@ p {
 
 .bird.watch span {
   background: var(--box-watch);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 .bird.alert {
@@ -992,7 +1072,8 @@ p {
 }
 
 .bird.alert span {
-  background: var(--box-alert);
+  background: var(--barn);
+  color: var(--on-accent);
 }
 
 .bird.focus {
@@ -1402,7 +1483,7 @@ p {
 }
 
 .key-band.hot {
-  background: #f6e3dc;
+  background: var(--hot-bg);
   outline-color: var(--barn);
 }
 
@@ -1694,7 +1775,7 @@ p {
     padding: 0;
     border: 0;
     border-radius: 12px;
-    background: rgb(255 255 255 / 60%);
+    background: var(--glass-soft);
     cursor: pointer;
   }
 

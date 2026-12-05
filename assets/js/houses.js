@@ -608,6 +608,9 @@
     bar.append(seg, tools);
 
     const wrap = el('div', 'hv-table-wrap');
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('aria-label', `${house} logs table`);
     const table = el('table', 'hv-logs');
     const thead = el('thead');
     const hr = el('tr');

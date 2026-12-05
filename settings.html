@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#f4efe4" />
+    <script src="assets/js/theme.js?v=e5bc2509"></script>
     <title>Settings | CoopHero</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,16 +13,16 @@
       href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,500..800&amp;family=Public+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="assets/css/dashboard.css?v=92440861" />
-    <link rel="stylesheet" href="assets/css/settings.css?v=7b700cc9" />
+    <link rel="stylesheet" href="assets/css/dashboard.css?v=0164c60c" />
+    <link rel="stylesheet" href="assets/css/settings.css?v=af6a45f9" />
   </head>
   <body class="settings-page" hidden>
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="nav">
-      <a class="brand" href="dashboard.html" aria-label="CoopHero overview">
+      <a class="brand" href="dashboard.html">
         <span class="brand-mark" aria-hidden="true">CH</span>
-        <span class="brand-text">CoopHero</span>
+        <span class="brand-text">CoopHero</span><span class="visually-hidden">, overview</span>
       </a>
 
       <nav class="nav-links" aria-label="Main">
@@ -68,6 +69,7 @@
           <a href="#log">Daily log</a>
           <a href="#alerts">Alerts</a>
           <a href="#limits">Normal ranges</a>
+          <a href="#look">Look</a>
           <a href="#account">Account</a>
           <a href="#data">Your data</a>
         </nav>
@@ -186,6 +188,17 @@
             </form>
           </section>
 
+          <section id="look" class="st-sec" aria-labelledby="look-h">
+            <h2 id="look-h">Look</h2>
+            <p class="note">Dark is easier on the eyes at night and in a dark house. Changes right away, on this device.</p>
+            <fieldset class="st-set st-theme">
+              <legend>Colours</legend>
+              <label><input type="radio" name="theme" value="auto" /> Match this device</label>
+              <label><input type="radio" name="theme" value="light" /> Light</label>
+              <label><input type="radio" name="theme" value="dark" /> Dark</label>
+            </fieldset>
+          </section>
+
           <section id="account" class="st-sec" aria-labelledby="account-h">
             <h2 id="account-h">Account</h2>
             <dl class="st-facts">
@@ -240,6 +253,6 @@
     <script src="assets/js/shell.js?v=82b35d37"></script>
     <script src="assets/js/demo-data.js?v=d4e88316"></script>
     <script src="assets/js/farm.js?v=70b0612e"></script>
-    <script src="assets/js/settings.js?v=caa74fb2"></script>
+    <script src="assets/js/settings.js?v=422b2964"></script>
   </body>
 </html>

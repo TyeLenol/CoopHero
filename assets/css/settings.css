@@ -303,7 +303,7 @@
 
 .btn.st-danger:hover {
   background: var(--barn);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .btn:disabled {
@@ -337,4 +337,39 @@
   .st-flock {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Look: three big choices */
+.st-theme {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.st-theme legend {
+  margin-bottom: 8px;
+}
+
+.st-theme label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 2px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--white);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.st-theme label:has(input:checked) {
+  border-color: var(--ink);
+}
+
+.st-theme input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--field);
 }

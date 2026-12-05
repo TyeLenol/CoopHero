@@ -84,7 +84,7 @@
   const NS = 'http://www.w3.org/2000/svg';
   function svgAdd(parent, name, attrs, text) {
     const node = document.createElementNS(NS, name);
-    Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+    Object.entries(attrs).forEach(([k, v]) => (typeof v === 'string' && v.startsWith('var(') ? node.style.setProperty(k, v) : node.setAttribute(k, v)));
     if (text != null) node.textContent = text;
     parent.append(node);
     return node;
@@ -100,20 +100,20 @@
   const label = (svg, x, y, text, anchor = 'start') => svgAdd(svg, 'text', { x, y, class: 'axis', 'text-anchor': anchor }, text);
 
   // ---------- Sparklines inside the number tiles ----------
-  function spark(svg, values, { min, max, color = '#1d211c', bars = false, line = null } = {}) {
+  function spark(svg, values, { min, max, color = 'var(--ink)', bars = false, line = null } = {}) {
     const h = 30;
     const w = canvas(svg, h);
     const known = values.filter((v) => v != null);
     const lo = min ?? Math.min(...known) * 0.99;
     const hi = max ?? Math.max(...known) * 1.01;
     const y = (v) => 2 + (h - 4) * (1 - (v - lo) / (hi - lo));
-    if (line != null) svgAdd(svg, 'line', { x1: 0, x2: w, y1: y(line), y2: y(line), stroke: '#cfc5b0', 'stroke-dasharray': '3 2' });
+    if (line != null) svgAdd(svg, 'line', { x1: 0, x2: w, y1: y(line), y2: y(line), stroke: 'var(--grid-strong)', 'stroke-dasharray': '3 2' });
     if (bars) {
       const bw = w / values.length;
       values.forEach((v, i) => {
         if (v == null) return;
         const top = Math.min(h - 3, y(v));
-        svgAdd(svg, 'rect', { x: i * bw + 2, y: top, width: Math.max(1, bw - 4), height: h - 2 - top, fill: i === values.length - 1 ? color : '#cfc5b0' });
+        svgAdd(svg, 'rect', { x: i * bw + 2, y: top, width: Math.max(1, bw - 4), height: h - 2 - top, fill: i === values.length - 1 ? color : 'var(--grid-strong)' });
       });
       return;
     }
@@ -181,7 +181,7 @@
       value: fmt(t.deaths),
       status: deathSt,
       detail: deathOff.length || t.notLogged.length ? joinNodes([...deathOff, ...missing()]) : ['Normal for these flocks'],
-      draw: (svg) => spark(svg, farmSeries('deaths'), { bars: true, min: 0, color: deathSt === 'act' ? '#b23a1c' : '#1d211c' }),
+      draw: (svg) => spark(svg, farmSeries('deaths'), { bars: true, min: 0, color: deathSt === 'act' ? 'var(--barn)' : 'var(--ink)' }),
     });
 
     const heat = metricsOf('heat');
@@ -195,7 +195,7 @@
       unit: '°C',
       status: worstOf(heat.map(([, m]) => m.status)),
       detail: [span(tone(hotM.status), hotHouse), ` · ${last(hotFlock.hot)} h over ${ov.hotLine} °C`],
-      draw: (svg) => spark(svg, dailyMax, { min: 26, max: 36, color: '#8a5a00', line: ov.hotLine }),
+      draw: (svg) => spark(svg, dailyMax, { min: 26, max: 36, color: 'var(--amber)', line: ov.hotLine }),
     });
 
     const feed = metricsOf('feed');
@@ -208,7 +208,7 @@
       unit: ' bags',
       status: feedSt,
       detail: feedOff.length || t.notLogged.length ? joinNodes([...feedOff, ...missing()]) : ['On the guide for their age'],
-      draw: (svg) => spark(svg, farmSeries('feed'), { bars: true, min: 0, color: '#2d5a3d' }),
+      draw: (svg) => spark(svg, farmSeries('feed'), { bars: true, min: 0, color: 'var(--field)' }),
     });
 
     const water = metricsOf('water');
@@ -220,7 +220,7 @@
       unit: ' L',
       status: worstOf(water.map(([, m]) => m.status)),
       detail: waterOff.length ? joinNodes(waterOff) : ['Same as usual'],
-      draw: (svg) => spark(svg, farmSeries('water'), { bars: true, min: 0, color: '#2d5a3d' }),
+      draw: (svg) => spark(svg, farmSeries('water'), { bars: true, min: 0, color: 'var(--field)' }),
     });
 
     if (t.layers) {
@@ -231,7 +231,7 @@
         value: fmt(t.eggs),
         status: worstOf(eggs.map(([, m]) => m.status)),
         detail: [`${farm.eggText(t.eggs)} · ${eggs.map(([, m]) => m.compare.replace(/ \(guide.*\)/, '')).join(', ')}`],
-        draw: (svg) => spark(svg, farmSeries('eggs'), { color: '#2d5a3d' }),
+        draw: (svg) => spark(svg, farmSeries('eggs'), { color: 'var(--field)' }),
       });
     } else {
       $('kpi-eggs').hidden = true;
@@ -249,7 +249,7 @@
       value: String(open.length),
       status: counts.act ? 'act' : open.length ? 'watch' : 'ok',
       detail: parts.length ? joinNodes(parts) : [span('good', 'None open')],
-      draw: (svg) => spark(svg, [...ov.alertsByHour.slice(0, -1), open.length], { min: 0, max: Math.max(...ov.alertsByHour, open.length) + 1, color: '#b23a1c' }),
+      draw: (svg) => spark(svg, [...ov.alertsByHour.slice(0, -1), open.length], { min: 0, max: Math.max(...ov.alertsByHour, open.length) + 1, color: 'var(--barn)' }),
     });
   }
 
@@ -275,7 +275,7 @@
     const bird = cams.birdsOf(a.camera).find((b) => b.id === a.bird);
     const btn = el('button', 'ev ' + a.kind);
     btn.type = 'button';
-    btn.setAttribute('aria-label', `Show ${cam.house} ${cam.name}${bird ? ' with the bird marked' : ''}`);
+    btn.append(span('visually-hidden', `Show ${cam.house}: `));
     if (bird) {
       // Centre the snapshot on the flagged bird.
       btn.style.backgroundPosition = `${bird.x + bird.w / 2}% ${bird.y + bird.h / 2}%`;
@@ -473,21 +473,21 @@
     const y = (v) => pad.t + (h - pad.t - pad.b) * (1 - (v - lo) / (hi - lo));
 
     // Above the line is too hot: shade it so the eye goes there.
-    svgAdd(svg, 'rect', { x: pad.l, y: pad.t, width: w - pad.l - pad.r, height: y(ov.hotLine) - pad.t, fill: '#f6e3dc' });
+    svgAdd(svg, 'rect', { x: pad.l, y: pad.t, width: w - pad.l - pad.r, height: y(ov.hotLine) - pad.t, fill: 'var(--hot-bg)' });
     [26, 30, 34].forEach((t) => {
       const hot = t === ov.hotLine;
-      svgAdd(svg, 'line', { x1: pad.l, x2: w - pad.r, y1: y(t), y2: y(t), stroke: hot ? '#b23a1c' : '#e2dccd', 'stroke-dasharray': hot ? '4 3' : 'none' });
+      svgAdd(svg, 'line', { x1: pad.l, x2: w - pad.r, y1: y(t), y2: y(t), stroke: hot ? 'var(--barn)' : 'var(--grid)', 'stroke-dasharray': hot ? '4 3' : 'none' });
       label(svg, 0, y(t) + 4, t + '°');
     });
     [0, 6, 12, 18, 23].forEach((i) => label(svg, x(i), h - 6, hh(i), i === 0 ? 'start' : i === 23 ? 'end' : 'middle'));
 
     const path = (vals) => vals.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
-    svgAdd(svg, 'path', { d: path(ov.tempHottest), fill: 'none', stroke: '#b23a1c', 'stroke-width': 1.6 });
-    svgAdd(svg, 'path', { d: path(ov.tempAvg), fill: 'none', stroke: '#1d211c', 'stroke-width': 2.4 });
+    svgAdd(svg, 'path', { d: path(ov.tempHottest), fill: 'none', stroke: 'var(--barn)', 'stroke-width': 1.6 });
+    svgAdd(svg, 'path', { d: path(ov.tempAvg), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2.4 });
     const n = ov.tempAvg.length - 1;
-    svgAdd(svg, 'circle', { cx: x(n), cy: y(ov.tempHottest[n]), r: 3.5, fill: '#b23a1c' });
-    svgAdd(svg, 'circle', { cx: x(n), cy: y(ov.tempAvg[n]), r: 4.5, fill: '#1d211c' });
-    svgAdd(svg, 'line', { x1: x(n), x2: x(n), y1: pad.t, y2: h - pad.b, stroke: '#1d211c', 'stroke-dasharray': '2 3' });
+    svgAdd(svg, 'circle', { cx: x(n), cy: y(ov.tempHottest[n]), r: 3.5, fill: 'var(--barn)' });
+    svgAdd(svg, 'circle', { cx: x(n), cy: y(ov.tempAvg[n]), r: 4.5, fill: 'var(--ink)' });
+    svgAdd(svg, 'line', { x1: x(n), x2: x(n), y1: pad.t, y2: h - pad.b, stroke: 'var(--ink)', 'stroke-dasharray': '2 3' });
     svgAdd(svg, 'text', { x: x(n) + 7, y: y(ov.tempHottest[n]) + 4, class: 'axis strong hot' }, `${ov.hottest} ${ov.tempHottest[n].toFixed(1)}°`);
     svgAdd(svg, 'text', { x: x(n) + 7, y: y(ov.tempAvg[n]) + 16, class: 'axis strong' }, `average ${ov.tempAvg[n].toFixed(1)}°`);
   }
@@ -502,16 +502,16 @@
     const y = (v) => pad.t + (h - pad.t - pad.b) * (1 - v / max);
 
     [0, 20, 40].forEach((t) => {
-      svgAdd(svg, 'line', { x1: pad.l, x2: w - pad.r, y1: y(t), y2: y(t), stroke: '#e2dccd' });
+      svgAdd(svg, 'line', { x1: pad.l, x2: w - pad.r, y1: y(t), y2: y(t), stroke: 'var(--grid)' });
       label(svg, 0, y(t) + 4, t + '%');
     });
     ov.feedNormal.forEach((normal, i) => {
       const x0 = pad.l + i * bw;
       if (i < ov.feed.length) {
         const v = ov.feed[i];
-        svgAdd(svg, 'rect', { x: x0 + 2, y: y(v), width: Math.max(1, bw - 4), height: y(0) - y(v), fill: i === ov.hour ? '#1d211c' : '#2d5a3d' });
+        svgAdd(svg, 'rect', { x: x0 + 2, y: y(v), width: Math.max(1, bw - 4), height: y(0) - y(v), fill: i === ov.hour ? 'var(--ink)' : 'var(--field)' });
       }
-      svgAdd(svg, 'line', { x1: x0 + 1, x2: x0 + bw - 1, y1: y(normal), y2: y(normal), stroke: '#1d211c', 'stroke-width': 1.5, 'stroke-dasharray': '3 2' });
+      svgAdd(svg, 'line', { x1: x0 + 1, x2: x0 + bw - 1, y1: y(normal), y2: y(normal), stroke: 'var(--ink)', 'stroke-width': 1.5, 'stroke-dasharray': '3 2' });
     });
     [0, 6, 12, 18].forEach((i) => label(svg, pad.l + i * bw + bw / 2, h - 6, hh(i), i === 0 ? 'start' : 'middle'));
   }
