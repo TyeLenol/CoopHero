@@ -228,5 +228,5 @@
     };
   }
 
-  window.CoopFarm = { flock, metrics, worst, notLogged, totals, save, ageText, kindText, eggText, fmt, BAG_KG, CRATE };
+  window.CoopFarm = { flock, metrics, worst, notLogged, totals, save, ageText, kindText, eggText, fmt, aliveSeries, guideFeed, BAG_KG, CRATE };
 })();

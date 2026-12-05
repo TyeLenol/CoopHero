@@ -4,7 +4,8 @@
   const data = window.COOPHERO_DEMO;
   const { el } = window.CoopShell;
 
-  const rank = { ok: 0, watch: 1, alert: 2 };
+  // A dead camera outranks 'watch' (same order as the Houses page: act, no data, watch).
+  const rank = { ok: 0, watch: 1, off: 2, alert: 3 };
   const worst = (statuses) => statuses.reduce((w, s) => (rank[s] > rank[w] ? s : w), 'ok');
 
   // An offline camera sends no picture, so it has no birds to show.
@@ -14,9 +15,9 @@
   const camerasIn = (house) => data.cameras.filter((c) => c.house === house);
   const cameraStatus = (camId) => (find(camId)?.offline ? 'off' : worst(birdsOf(camId).map((b) => b.status)));
   const houseStatus = (house) => worst(camerasIn(house).map((c) => cameraStatus(c.id)));
-  const statusWord = { ok: 'all normal', watch: 'something to watch', alert: 'needs a look' };
+  const statusWord = { ok: 'all normal', watch: 'something to watch', off: 'a camera is offline', alert: 'needs a look' };
 
-  const clock = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const clock = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
   function summary(camId) {
     const cam = find(camId);
