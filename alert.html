@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f4f6f3" />
+    <title>Alert | CoopHero</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,700..800&amp;family=Roboto:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/dashboard.css" />
+    <link rel="stylesheet" href="assets/css/houses.css" />
+  </head>
+  <body class="houses-page" hidden>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <a class="brand" href="dashboard.html" aria-label="CoopHero overview">
+        <span class="brand-mark" aria-hidden="true">CH</span>
+        <span class="brand-text">CoopHero</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main">
+        <a href="dashboard.html">Overview</a>
+        <a href="live.html">Live</a>
+        <a href="houses.html">Houses</a>
+        <a href="alerts.html" aria-current="page">Alerts</a>
+        <a title="Coming soon" aria-disabled="true">Reports</a>
+        <a title="Coming soon" aria-disabled="true">Settings</a>
+      </nav>
+
+      <div class="account">
+        <button
+          id="account-button"
+          class="avatar"
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="account-menu"
+          aria-label="Account"
+        ></button>
+        <div id="account-menu" class="menu" role="menu" aria-labelledby="account-button" hidden>
+          <div class="menu-head">
+            <span class="menu-label">Signed in as</span>
+            <span id="menu-email" class="menu-email"></span>
+          </div>
+          <button type="button" class="menu-item" role="menuitem" data-action="settings">
+            Account settings
+          </button>
+          <div class="menu-divider" role="separator"></div>
+          <button type="button" class="menu-item danger" role="menuitem" data-action="sign-out">
+            Sign out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <a class="h-back" href="alerts.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        All alerts
+      </a>
+      <div id="alert"></div>
+    </main>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/shell.js"></script>
+    <script src="assets/js/demo-data.js"></script>
+    <script src="assets/js/cameras.js"></script>
+    <script src="assets/js/alerts-store.js"></script>
+    <script src="assets/js/houses.js"></script>
+    <script src="assets/js/alerts.js"></script>
+  </body>
+</html>

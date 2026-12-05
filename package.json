@@ -7,7 +7,7 @@
     "lint:html": "html-validate \"*.html\"",
     "lint:css": "stylelint \"assets/css/**/*.css\"",
     "lint:js": "eslint \"assets/js/**/*.js\"",
-    "check:links": "node scripts/check-links.mjs index.html login.html reset-password.html dashboard.html live.html houses.html house.html",
+    "check:links": "node scripts/check-links.mjs index.html login.html reset-password.html dashboard.html live.html houses.html house.html alerts.html alert.html",
     "lint": "npm run lint:html && npm run lint:css && npm run lint:js && npm run check:links"
   },
   "devDependencies": {

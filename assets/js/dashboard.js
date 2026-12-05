@@ -11,7 +11,8 @@
   $('greeting').textContent =
     hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 
-  const open = data.alerts.filter((a) => a.severity !== 'resolved');
+  const store = window.CoopAlerts;
+  const open = store.open();
   $('summary').textContent = open.length
     ? `${open.length} ${open.length === 1 ? 'thing needs' : 'things need'} a look. Everything else is normal.`
     : 'All clear. Every bird looks normal.';
@@ -81,7 +82,7 @@
 
   // ---------- Alerts ----------
   const icon = { high: '!', medium: '!', resolved: '✓' };
-  const sevLabel = { high: 'High', medium: 'Medium', resolved: 'Resolved' };
+  const sevLabel = { high: 'High', medium: 'Medium', resolved: 'Fixed' };
 
   function renderAlerts(selectedId) {
     $('alert-count').textContent = open.length ? `${open.length} open` : 'All clear';
@@ -89,12 +90,13 @@
     list.textContent = '';
     data.alerts.forEach((a) => {
       const li = el('li');
-      const btn = el('button', 'alert-item' + (a.severity === 'resolved' ? ' resolved' : ''));
+      const sevKey = store.isFixed(a) ? 'resolved' : a.severity;
+      const btn = el('button', 'alert-item' + (sevKey === 'resolved' ? ' resolved' : ''));
       btn.type = 'button';
       btn.setAttribute('aria-pressed', String(a.id === selectedId));
-      if (a.severity === 'resolved') btn.disabled = true;
+      if (sevKey === 'resolved') btn.disabled = true;
 
-      const sev = el('span', 'sev ' + a.severity, icon[a.severity]);
+      const sev = el('span', 'sev ' + sevKey, icon[sevKey]);
       sev.setAttribute('aria-hidden', 'true');
 
       const body = el('span', 'alert-body');
@@ -103,7 +105,7 @@
       body.append(
         top,
         el('span', 'alert-meta', `${a.where} · ${a.detail}`),
-        el('span', 'tag ' + a.severity, sevLabel[a.severity])
+        el('span', 'tag ' + sevKey, sevLabel[sevKey])
       );
       btn.append(sev, body);
 

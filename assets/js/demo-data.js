@@ -57,12 +57,41 @@ window.COOPHERO_DEMO = {
     ],
   },
 
-  // severity: high | medium | resolved
+  // severity: high | medium | resolved. kind: act | watch | nodata (what the
+  // farmer sees). fixed: who marked it fixed and when; fixes made in the app
+  // are kept in the browser by alerts-store.js.
   alerts: [
-    { id: 'a1', severity: 'high', title: 'Bird #18 hasn’t moved', where: 'House A · Pen 3', detail: 'Still for 2h 10m', ago: '2m ago', camera: 'A2', bird: 18 },
-    { id: 'a2', severity: 'medium', title: 'Bird #21 low feeding', where: 'House A · Pen 2', detail: '4 feeder visits today vs 11 avg', ago: '18m ago', camera: 'A2', bird: 21 },
-    { id: 'a3', severity: 'medium', title: 'Huddling near wall', where: 'House B · Pen 1', detail: '3 birds grouped for 40m', ago: '41m ago', camera: 'B1', bird: 51 },
-    { id: 'a4', severity: 'resolved', title: 'Bird #05 checked', where: 'House A · Pen 1', detail: 'False alarm', ago: '1h ago', camera: 'A1', bird: null },
+    {
+      id: 'a1', severity: 'high', kind: 'act', title: 'Bird #18 hasn’t moved', where: 'House A · Pen 3', detail: 'Still for 2h 10m', ago: '2m ago', camera: 'A2', bird: 18, started: '08:30',
+      headline: 'One bird hasn’t moved for 2 hours.',
+      explain: 'Bird #18 (marked in red on the camera) hasn’t moved since 08:30. The other birds in House A are moving less than normal too.',
+      steps: ['Check the drinkers have water.', 'Check it isn’t too hot. Open the curtains if it is.', 'Look at bird #18. Remove it if it is dead.'],
+    },
+    {
+      id: 'a5', severity: 'medium', kind: 'nodata', title: 'Camera 2 stopped sending pictures', where: 'House C', detail: 'No picture since 07:55', ago: '2h ago', camera: 'C2', bird: null, started: '07:55',
+      headline: 'Camera 2 in House C stopped sending pictures.',
+      explain: 'Camera 2 hasn’t sent a picture since 07:55, so half of House C isn’t being watched.',
+      steps: ['Check the camera’s plug and power.', 'Check the Wi‑Fi box is switched on.'],
+    },
+    {
+      id: 'a2', severity: 'medium', kind: 'watch', title: 'Bird #21 low feeding', where: 'House A · Pen 2', detail: '4 feeder visits today vs 11 avg', ago: '18m ago', camera: 'A2', bird: 21, started: '09:10',
+      headline: 'One bird is eating much less than the others.',
+      explain: 'Bird #21 (marked in yellow on the camera) has been to the feeder 4 times today. Birds here usually go about 11 times by now.',
+      steps: ['Check the feeders in Pen 2 have feed.', 'Look at bird #21 for closed eyes, droopy wings or runny droppings.', 'If it looks sick, move it to a separate pen.'],
+    },
+    {
+      id: 'a3', severity: 'medium', kind: 'watch', title: 'Huddling near wall', where: 'House B · Pen 1', detail: '3 birds grouped for 40m', ago: '41m ago', camera: 'B1', bird: 51, started: '09:55',
+      headline: 'Three birds are bunched by the west wall.',
+      explain: 'Three birds (marked in yellow on the camera) have stayed bunched together by the west wall for 40 minutes. Birds bunch up when they are cold.',
+      steps: ['Check for cold air coming in by the west wall.', 'Check the heater in that corner is working.'],
+    },
+    {
+      id: 'a4', severity: 'resolved', kind: 'watch', title: 'Bird #05 checked', where: 'House A · Pen 1', detail: 'False alarm', ago: '1h ago', camera: 'A1', bird: null, started: '07:20',
+      headline: 'One bird looked still for 30 minutes.',
+      explain: 'Bird #05 looked still for 30 minutes. It was resting.',
+      steps: ['Look at bird #05.'],
+      fixed: { by: 'Owner', at: '07:45' },
+    },
   ],
 
   stats: [
@@ -94,7 +123,6 @@ window.COOPHERO_DEMO = {
       headline: 'One bird hasn’t moved for 2 hours, and the others are moving much less than normal.',
       detail: 'One bird hasn’t moved for 2 hours (marked in red on the camera). The other birds are moving much less than normal for this time of day.',
       steps: ['Check the drinkers have water.', 'Check it isn’t too hot. Open the curtains if it is.', 'Look at the bird marked in red. Remove it if it is dead.'],
-      checking: 'Nobody is checking yet.',
       today: [
         { label: 'Moving', value: 'Much less than normal', status: 'act' },
         { label: 'Eating', value: 'A bit less at the back feeders', status: 'watch' },

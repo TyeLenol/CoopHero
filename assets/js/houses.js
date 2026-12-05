@@ -23,13 +23,13 @@
   const letter = (house) => house.replace(/^House\s+/, '');
   const live = (camId) => cams.camerasIn(cams.find(camId).house).filter((c) => !c.offline);
 
-  // Worst first: a bird alert, then a dead camera, then something to watch.
+  // A house's status is its worst New alert: act now, then a dead camera,
+  // then something to watch. No New alerts means healthy.
   function statusOf(house) {
-    const s = cams.houseStatus(house);
-    if (s === 'alert') return 'act';
-    if (cams.camerasIn(house).some((c) => c.offline)) return 'nodata';
-    return s === 'watch' ? 'watch' : 'ok';
+    const kinds = window.CoopAlerts.openIn(house).map((a) => a.kind);
+    return ['act', 'nodata', 'watch'].find((k) => kinds.includes(k)) || 'ok';
   }
+  const ALL_GOOD = 'Birds are eating, drinking and moving normally.';
 
   function icon(markup, className) {
     const span = el('span', className);
@@ -37,21 +37,20 @@
     return span;
   }
 
-  function statusTag(s) {
+  function statusTag(s, word) {
     const tag = el('span', 'h-status');
-    tag.append(icon(ICON[s], 'h-icon'), document.createTextNode(WORD[s]));
+    tag.append(icon(ICON[s], 'h-icon'), document.createTextNode(word || WORD[s]));
     return tag;
   }
 
   // The painted signboard: status colour, house letter, name and status.
-  function board(house, s, headingTag) {
+  function board(house, s, headingTag, word) {
     const b = el('div', 'h-board');
     const l = el('span', 'h-letter', letter(house));
     l.setAttribute('aria-hidden', 'true');
     const name = el('div', 'h-name');
-    name.append(el(headingTag, '', house), statusTag(s));
+    name.append(el(headingTag, '', house), statusTag(s, word));
     b.append(l, name);
-    if (s === 'act' && info(house).checking) b.append(el('span', 'h-who', info(house).checking));
     return b;
   }
 
@@ -104,8 +103,8 @@
         pics.append(fig);
       });
 
-      const text = el('p', 'h-problem', i.headline || 'All good.');
-      const sub = i.note || (s === 'act' && i.since ? `Since ${i.since}.` : '');
+      const text = el('p', 'h-problem', s === 'ok' ? 'All good.' : i.headline);
+      const sub = s === 'ok' ? ALL_GOOD : i.note || (s === 'act' && i.since ? `Since ${i.since}.` : '');
       if (sub) text.append(el('span', '', sub));
 
       const label = { act: 'See the problem and what to do', nodata: 'See what to do' }[s] || `Open ${house}`;
@@ -162,7 +161,7 @@
     // What's wrong and what to do (or "all good").
     const side = el('div', 'h-side');
     if (s === 'ok') {
-      side.append(el('h2', 'h-sec', 'All good'), el('p', 'h-what', i.note || 'Birds are eating, drinking and moving normally.'));
+      side.append(el('h2', 'h-sec', 'All good'), el('p', 'h-what', ALL_GOOD));
     } else {
       const wrong = el('section');
       wrong.append(el('h2', 'h-sec', 'What’s wrong'), el('p', 'h-what', i.detail || i.headline));
@@ -178,23 +177,15 @@
     }
     const acts = el('div', 'h-acts');
     if (s !== 'ok') {
-      const check = el('button', s === 'act' ? 'btn urgent' : 'btn plain', 'I’m going to check');
-      check.type = 'button';
-      let state = 'open';
-      check.addEventListener('click', () => {
-        if (state === 'open') {
-          state = 'checking';
-          check.textContent = 'It’s fixed';
-          check.className = 'btn main';
-          toast(`You’re checking ${house}.`);
-        } else if (state === 'checking') {
-          state = 'fixed';
-          check.textContent = 'Fixed';
-          check.disabled = true;
-          toast(`${house} marked as fixed.`);
-        }
+      const fix = el('button', s === 'act' ? 'btn urgent' : 'btn plain', 'Mark as fixed');
+      fix.type = 'button';
+      fix.addEventListener('click', () => {
+        window.CoopAlerts.openIn(house).forEach((a) => window.CoopAlerts.fix(a.id));
+        toast(`${house} marked as fixed.`);
+        root.textContent = '';
+        renderHouse(root);
       });
-      acts.append(check);
+      acts.append(fix);
     }
     acts.append(watch);
     side.append(acts);
@@ -229,6 +220,9 @@
     root.append(article);
     showCam(cur);
   }
+
+  // Shared with the Alerts pages.
+  window.CoopHouseUI = { ICON, CHEVRON, VIDEO, icon, statusTag, board, letter, statusOf };
 
   if ($('house-list')) renderList($('house-list'));
   if ($('house')) renderHouse($('house'));
