@@ -107,6 +107,10 @@
   }
 
   menuButton.addEventListener('click', () => {
+    if (phone.matches) {
+      openDrawer(); // on phones the account options live in the sidebar
+      return;
+    }
     if (menu.hidden) openMenu();
     else closeMenu(true);
   });
@@ -128,10 +132,8 @@
     } else if (e.key === 'Tab') closeMenu(false);
   });
 
-  menu.addEventListener('click', async (e) => {
-    const action = e.target.closest('[data-action]')?.dataset.action;
+  async function runAction(action) {
     if (action === 'settings') {
-      closeMenu(true);
       toast('Account settings are coming soon.');
     } else if (action === 'sign-out') {
       if (demo) {
@@ -141,6 +143,122 @@
       await client.auth.signOut();
       toLogin();
     }
+  }
+
+  menu.addEventListener('click', (e) => {
+    const action = e.target.closest('[data-action]')?.dataset.action;
+    if (action === 'settings') closeMenu(true);
+    runAction(action);
+  });
+
+  // ---------- Phone menu: a sidebar from the left, opened with ☰ ----------
+  // Built from the same links as the top bar, so the two never disagree.
+  const phone = window.matchMedia('(width <= 700px)');
+  const header = document.querySelector('header.nav');
+  const toggle = el('button', 'nav-toggle');
+  toggle.type = 'button';
+  toggle.setAttribute('aria-label', 'Open menu');
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-controls', 'drawer');
+  toggle.append(el('span', 'nav-toggle-bars'));
+  header.prepend(toggle);
+
+  const drawer = el('div', 'drawer');
+  drawer.id = 'drawer';
+  drawer.hidden = true;
+  const scrim = el('div', 'drawer-scrim');
+  const panel = el('nav', 'drawer-panel');
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-modal', 'true');
+  panel.setAttribute('aria-label', 'Menu');
+
+  const top = el('div', 'drawer-head');
+  const mark = el('span', 'brand-mark', 'CH');
+  mark.setAttribute('aria-hidden', 'true');
+  const close = el('button', 'drawer-close', '×');
+  close.type = 'button';
+  close.setAttribute('aria-label', 'Close menu');
+  top.append(mark, el('span', 'brand-text', 'CoopHero'), close);
+
+  const links = el('div', 'drawer-links');
+  document.querySelectorAll('.nav-links a').forEach((a) => {
+    const link = a.cloneNode(true);
+    if (link.getAttribute('aria-disabled') === 'true') link.append(el('small', 'drawer-soon', 'Soon'));
+    if (link.getAttribute('href') === 'alerts.html') link.append(el('small', 'drawer-count'));
+    links.append(link);
+  });
+
+  const foot = el('div', 'drawer-foot');
+  const who = el('div', 'drawer-who');
+  const whoMark = el('span', 'drawer-avatar');
+  const whoText = el('span', 'drawer-who-text');
+  const whoName = el('b', '', demo ? 'Demo farm' : 'Signed in');
+  const whoSub = el('span', '', demo ? 'Sample data' : '');
+  whoText.append(whoName, whoSub);
+  who.append(whoMark, whoText);
+  const settings = el('button', 'drawer-action', 'Account settings');
+  settings.type = 'button';
+  settings.dataset.action = 'settings';
+  const out = el('button', 'drawer-action danger', 'Sign out');
+  out.type = 'button';
+  out.dataset.action = 'sign-out';
+  foot.append(who, settings, out);
+  foot.addEventListener('click', (e) => {
+    const action = e.target.closest('[data-action]')?.dataset.action;
+    if (action === 'settings') closeDrawer(true);
+    runAction(action);
+  });
+
+  panel.append(top, el('p', 'drawer-label', 'Farm'), links, foot);
+  drawer.append(scrim, panel);
+  document.body.append(drawer);
+
+  function openDrawer() {
+    closeMenu(false);
+    whoMark.textContent = menuButton.textContent;
+    const email = (menuButton.getAttribute('aria-label') || '').replace(/^Account: /, '');
+    if (!demo && email.includes('@')) whoSub.textContent = email;
+    // New alerts, when this page has the alerts store loaded.
+    const count = links.querySelector('.drawer-count');
+    const open = window.CoopAlerts ? window.CoopAlerts.open().length : 0;
+    if (count) {
+      count.textContent = open ? `${open} new` : '';
+      count.hidden = !open;
+    }
+    drawer.hidden = false;
+    document.body.classList.add('drawer-open');
+    toggle.setAttribute('aria-expanded', 'true');
+    close.focus();
+  }
+
+  function closeDrawer(returnFocus) {
+    if (drawer.hidden) return;
+    drawer.hidden = true;
+    document.body.classList.remove('drawer-open');
+    toggle.setAttribute('aria-expanded', 'false');
+    if (returnFocus) toggle.focus();
+  }
+
+  toggle.addEventListener('click', openDrawer);
+  close.addEventListener('click', () => closeDrawer(true));
+  scrim.addEventListener('click', () => closeDrawer(true));
+  panel.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeDrawer(true);
+    if (e.key !== 'Tab') return;
+    // Keep Tab inside the open menu.
+    const stops = [...panel.querySelectorAll('a[href], button')];
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+  phone.addEventListener('change', () => {
+    if (!phone.matches) closeDrawer(false);
   });
 
   // ---------- Pages that don't exist yet ----------

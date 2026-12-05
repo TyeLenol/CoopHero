@@ -262,6 +262,177 @@ p {
   background: var(--rule);
 }
 
+/* ---------- Phone menu: sidebar from the left ---------- */
+.nav-toggle {
+  display: none;
+}
+
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+.drawer-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(29 33 28 / 45%);
+}
+
+.drawer-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(300px, 82vw);
+  overflow-y: auto;
+  border-right: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+.drawer-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 64px;
+  padding: 0 14px 0 16px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.drawer-head .brand-mark {
+  border-radius: 0;
+}
+
+.drawer-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.drawer-label {
+  padding: 16px 18px 6px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.drawer-links a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 56px;
+  padding: 12px 18px 12px 13px;
+  border-bottom: 1px solid var(--rule);
+  border-left: 5px solid transparent;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-stretch: 85%;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.drawer-links a[aria-current="page"] {
+  border-left-color: var(--barn);
+  background: var(--white);
+}
+
+.drawer-links a[aria-disabled="true"] {
+  color: var(--muted);
+  cursor: default;
+}
+
+.drawer-soon,
+.drawer-count {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-stretch: 100%;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.drawer-soon {
+  padding: 0 4px;
+  border: 1px solid var(--rule);
+}
+
+.drawer-count {
+  color: var(--barn);
+}
+
+.drawer-foot {
+  margin-top: auto;
+  padding: 12px 18px 18px;
+  border-top: 1px solid var(--ink);
+}
+
+.drawer-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.drawer-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: var(--radius);
+  background: var(--field);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.drawer-who-text {
+  display: grid;
+  min-width: 0;
+}
+
+.drawer-who-text span {
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-overflow: ellipsis;
+}
+
+.drawer-action {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.drawer-action.danger {
+  color: #c5221f;
+}
+
+.drawer-open {
+  overflow: hidden;
+}
+
 /* ---------- Page ---------- */
 .wrap {
   max-width: 1320px;
@@ -1503,28 +1674,52 @@ p {
 }
 
 @media (width <= 700px) {
-  /* Phones: brand and account on top, the five links centred below. */
+  /* Phones: ☰, brand and account; the links move into the sidebar. */
   .nav {
-    grid-template-columns: 1fr auto;
-    gap: 8px;
-    height: auto;
-    padding: 8px 10px;
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+    height: 56px;
+    padding: 0 10px;
   }
 
   .nav-links {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: center;
-    max-width: 100%;
-    gap: 0;
-    padding: 3px;
-    overflow-x: auto;
-    scrollbar-width: none;
+    display: none;
   }
 
-  .nav-links a {
-    padding: 6px 7px;
-    font-size: 13px;
+  .nav-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 60%);
+    cursor: pointer;
+  }
+
+  .nav-toggle-bars,
+  .nav-toggle-bars::before,
+  .nav-toggle-bars::after {
+    position: relative;
+    display: block;
+    width: 18px;
+    height: 2px;
+    background: var(--ink);
+  }
+
+  .nav-toggle-bars::before,
+  .nav-toggle-bars::after {
+    content: "";
+    position: absolute;
+  }
+
+  .nav-toggle-bars::before {
+    top: -6px;
+  }
+
+  .nav-toggle-bars::after {
+    top: 6px;
   }
 
   .wrap {
