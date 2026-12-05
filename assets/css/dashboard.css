@@ -1516,13 +1516,15 @@ p {
     grid-row: 2;
     justify-self: center;
     max-width: 100%;
+    gap: 0;
+    padding: 3px;
     overflow-x: auto;
     scrollbar-width: none;
   }
 
   .nav-links a {
-    padding: 6px 9px;
-    font-size: 13.5px;
+    padding: 6px 7px;
+    font-size: 13px;
   }
 
   .wrap {
