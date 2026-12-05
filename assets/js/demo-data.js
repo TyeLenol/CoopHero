@@ -94,22 +94,22 @@ window.COOPHERO_DEMO = {
     },
   ],
 
-  stats: [
-    { label: 'Birds seen by cameras', value: '1,248', note: 'Across 8 cameras', trend: 'good' },
-    { label: 'Open alerts', value: '3', note: '1 high since 14:30', trend: 'bad' },
-    { label: 'Flock activity', value: '86%', note: '+2% vs yesterday', trend: 'good' },
-    { label: 'Avg response time', value: '12m', note: '4m faster than last week', trend: 'good' },
-  ],
+  // Today, hour by hour, for the Overview charts (00:00 to 11:00; the demo
+  // farm is "now" at 11:10). Temperatures come from the house sensors and
+  // match flocks.tMax / hot below; feeding is the share of birds the
+  // cameras see at the feeders, and what is normal for the hour.
+  overview: {
+    updated: '11:10',
+    hour: 11,
+    hotLine: 30, // °C: above this, birds start to suffer (farm.js counts hours over it)
+    tempAvg: [26.6, 26.3, 26.1, 25.9, 25.8, 26.0, 27.0, 28.0, 29.0, 30.0, 30.9, 31.5],
+    tempHottest: [27.8, 27.4, 27.1, 26.9, 26.8, 27.0, 30.4, 31.2, 32.1, 33.0, 33.6, 34.0],
+    hottest: 'House A',
+    feed: [6, 5, 5, 4, 5, 8, 22, 34, 38, 33, 30, 28],
+    feedNormal: [6, 5, 5, 5, 6, 9, 24, 36, 40, 37, 33, 30, 30, 31, 32, 33, 35, 38, 36, 30, 22, 14, 9, 7],
+    alertsByHour: [0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 4],
+  },
 
-  // Flock activity % over the last 24h, one point per hour.
-  activity: [72, 70, 68, 66, 65, 67, 74, 82, 88, 90, 89, 87, 85, 86, 88, 87, 84, 83, 85, 86, 84, 80, 76, 74],
-
-  houses: [
-    { name: 'House A', activity: 78, status: 'high', note: '2 open alerts' },
-    { name: 'House B', activity: 84, status: 'medium', note: '1 open alert' },
-    { name: 'House C', activity: 93, status: 'ok', note: 'No alerts' },
-    { name: 'House D', activity: 91, status: 'ok', note: 'No alerts' },
-  ],
   // Each house's flock and its last 7 days, oldest first (the last entry is
   // today). deaths, feed (50 kg bags) and eggs come from the attendant's
   // daily log: null = not logged yet. water (litres), tMax (deg C) and hot

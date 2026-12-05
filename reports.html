@@ -4,16 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#f4f6f3" />
+    <meta name="theme-color" content="#f4efe4" />
     <title>Reports | CoopHero</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,500..800&amp;family=Public+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="assets/css/dashboard.css?v=72fb4051" />
-    <link rel="stylesheet" href="assets/css/reports.css?v=34cc5395" />
+    <link rel="stylesheet" href="assets/css/dashboard.css?v=92440861" />
+    <link rel="stylesheet" href="assets/css/reports.css?v=cf6d190f" />
   </head>
   <body class="reports-page" hidden>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -44,10 +44,6 @@
           aria-label="Account"
         ></button>
         <div id="account-menu" class="menu" role="menu" aria-labelledby="account-button" hidden>
-          <div class="menu-head">
-            <span class="menu-label">Signed in as</span>
-            <span id="menu-email" class="menu-email"></span>
-          </div>
           <button type="button" class="menu-item" role="menuitem" data-action="settings">
             Account settings
           </button>
@@ -65,7 +61,7 @@
           <h1>Reports</h1>
           <p class="sub">Your farm over time, from the daily log, the house sensors and the cameras.</p>
         </div>
-        <button id="print-open" class="rp-btn primary" type="button" aria-haspopup="dialog">
+        <button id="print-open" class="btn btn-primary" type="button" aria-haspopup="dialog">
           Print or save a report
         </button>
       </div>
@@ -144,9 +140,9 @@
         </fieldset>
 
         <div class="pd-actions">
-          <button id="pd-print" class="rp-btn primary" type="button">Print or save as PDF</button>
-          <button id="pd-csv" class="rp-btn" type="button">Download CSV</button>
-          <button id="pd-copy" class="rp-btn" type="button">Copy summary</button>
+          <button id="pd-print" class="btn btn-primary" type="button">Print or save as PDF</button>
+          <button id="pd-csv" class="btn" type="button">Download CSV</button>
+          <button id="pd-copy" class="btn" type="button">Copy summary</button>
         </div>
         <p class="pd-hint">To save a PDF, choose “Save as PDF” in the print window.</p>
       </form>
@@ -162,12 +158,12 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
     <script src="assets/js/config.js?v=4a66e778"></script>
     <script src="assets/js/auth.js?v=718274a6"></script>
-    <script src="assets/js/shell.js?v=1eae83e8"></script>
-    <script src="assets/js/demo-data.js?v=4b6c3367"></script>
-    <script src="assets/js/farm.js?v=1074bdd5"></script>
+    <script src="assets/js/shell.js?v=0fd900ca"></script>
+    <script src="assets/js/demo-data.js?v=d4e88316"></script>
+    <script src="assets/js/farm.js?v=c11f6a5f"></script>
     <script src="assets/js/alerts-store.js?v=27302dcd"></script>
-    <script src="assets/js/history.js?v=d455566d"></script>
-    <script src="assets/js/charts.js?v=16eef0d2"></script>
-    <script src="assets/js/reports.js?v=c3320942"></script>
+    <script src="assets/js/history.js?v=ee29f960"></script>
+    <script src="assets/js/charts.js?v=7b958573"></script>
+    <script src="assets/js/reports.js?v=41da93bd"></script>
   </body>
 </html>

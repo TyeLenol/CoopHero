@@ -13,7 +13,7 @@
 
   // Fixed house colours, in a colour-blind-safe order (checked with the
   // dataviz palette validator). They never move when houses are filtered.
-  const COLORS = ['#257de0', '#f47230', '#6a4ce2', '#00b894'];
+  const COLORS = ['#2f6db5', '#b8781a', '#8150b3', '#14958a'];
   const houses = () => Object.keys(data.flocks);
   const color = (house) => COLORS[houses().indexOf(house) % COLORS.length];
 

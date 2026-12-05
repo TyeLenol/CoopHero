@@ -12,7 +12,7 @@
   const A = window.CoopAlerts;
 
   const ALL = H.houses();
-  const TOTAL = '#1d7a47';
+  const TOTAL = '#1d211c'; // ink, as on the Overview
   const letter = (h) => h.replace(/^House /, '');
   const byLetter = (l) => ALL.find((h) => letter(h) === l);
   const isLayer = (h) => F.flock(h).type === 'layer';

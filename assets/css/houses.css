@@ -1,19 +1,19 @@
-/* Houses pages: a painted signboard per house in its status colour
-   (Ghana flag red, gold and green), with camera pictures below. */
+/* Houses and Alerts pages: a painted signboard per house in its status
+   colour (barn red, straw, field green). Flat colour and near-square
+   corners, like the rest of CoopHero. */
 :root {
-  --h-red: #ce1126;
-  --h-gold: #fcd116;
-  --h-gold-ink: #6e5200;
-  --h-green: #006b3f;
-  --h-soot: #1e2326;
-  --h-soot-2: #4d575c;
-  --h-wall: #fafaf7;
-  --h-line: #dfe2df;
-  --h-mark: "Archivo", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --h-red: var(--barn);
+  --h-gold: var(--straw);
+  --h-gold-ink: var(--amber);
+  --h-green: var(--field);
+  --h-soot: var(--ink);
+  --h-soot-2: var(--ink-soft);
+  --h-wall: var(--white);
+  --h-line: var(--rule);
+  --h-mark: var(--font-display);
 }
 
 .houses-page .wrap {
-  max-width: 1160px;
   font-size: 16px;
 }
 
@@ -59,7 +59,7 @@
   gap: 4px 16px;
   min-height: 70px;
   padding: 0 18px 0 16px;
-  background: #8a9296;
+  background: var(--ink-soft);
   color: #fff;
 }
 
@@ -121,7 +121,7 @@
 }
 
 .nodata .h-board {
-  background: repeating-linear-gradient(-45deg, #d5d9d6 0 14px, #c3c8c5 14px 28px);
+  background: var(--paper-deep);
   color: var(--h-soot);
 }
 
@@ -217,7 +217,7 @@
 .h-link:focus-visible::after {
   outline: 3px solid var(--h-soot);
   outline-offset: 2px;
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 
 .h-mark {
@@ -226,7 +226,7 @@
   place-items: center;
   min-height: 92px;
   border-radius: 8px 0 0 8px;
-  background: #8a9296;
+  background: var(--ink-soft);
   color: #fff;
   font: 800 56px/1 var(--h-mark);
   font-stretch: 62%;
@@ -246,7 +246,7 @@
 }
 
 .nodata .h-mark {
-  background: repeating-linear-gradient(-45deg, #d5d9d6 0 10px, #c3c8c5 10px 20px);
+  background: var(--paper-deep);
   color: transparent;
   -webkit-text-stroke: 2px var(--h-soot);
 }
@@ -349,8 +349,8 @@
 .h-off {
   display: grid;
   place-items: center;
-  background: #23292c;
-  color: #c9d0d3;
+  background: var(--paper-deep);
+  color: var(--ink-soft);
   text-align: center;
   font-size: 13px;
   font-weight: 700;
@@ -395,7 +395,7 @@
 
 .h-house {
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--h-wall);
   color: var(--h-soot);
 }
@@ -420,7 +420,7 @@
 }
 
 .h-view .stage {
-  border-radius: 6px;
+  border-radius: var(--radius);
 }
 
 .h-switch {
@@ -433,8 +433,8 @@
   flex: 1;
   min-height: 44px;
   border: 0;
-  border-radius: 8px;
-  background: #e6e8e4;
+  border-radius: var(--radius);
+  background: var(--paper-deep);
   color: var(--h-soot);
   font-weight: 700;
   cursor: pointer;
@@ -513,7 +513,7 @@
   min-height: 48px;
   padding: 0 20px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius);
   font-size: 16px;
   font-weight: 700;
   text-decoration: none;
@@ -533,7 +533,7 @@
 .btn.plain {
   background: transparent;
   color: var(--h-soot);
-  box-shadow: inset 0 0 0 1.5px #cfd4d1;
+  box-shadow: inset 0 0 0 1.5px var(--rule);
 }
 
 .btn.small {
@@ -584,7 +584,7 @@
   gap: 4px;
   padding: 12px 14px;
   border: 1px solid var(--h-line);
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: #fff;
 }
 
@@ -594,7 +594,7 @@
 }
 
 .h-tile.watch {
-  border-color: #e3c13a;
+  border-color: var(--straw);
   box-shadow: inset 0 4px 0 var(--h-gold);
 }
 
@@ -623,7 +623,7 @@
 .h-bars i {
   flex: 1;
   border-radius: 2px 2px 0 0;
-  background: #cfd5d1;
+  background: var(--rule);
 }
 
 .h-bars i.today {
@@ -635,12 +635,13 @@
 }
 
 .h-bars.watch i.today {
-  background: #d9b000;
+  background: var(--amber);
 }
 
 .h-bars i.gap {
   height: 3px;
-  background: repeating-linear-gradient(90deg, #b9c0bc 0 3px, transparent 3px 6px);
+  border-top: 2px dashed var(--rule);
+  background: none;
 }
 
 .h-key {
@@ -694,15 +695,15 @@
   grid-template-columns: 52px minmax(0, 1fr) 52px;
   max-width: 260px;
   height: 52px;
-  border: 1px solid #c5cbc7;
-  border-radius: 8px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
   overflow: hidden;
   background: #fff;
 }
 
 .h-stepper button {
   border: 0;
-  background: #eef0ee;
+  background: var(--paper);
   color: var(--h-soot);
   font-size: 24px;
   font-weight: 700;
@@ -710,7 +711,7 @@
 }
 
 .h-stepper button:hover {
-  background: #e2e6e3;
+  background: var(--paper-deep);
 }
 
 .h-stepper input {
@@ -779,8 +780,8 @@
   min-height: 40px;
   padding: 0 14px;
   border: 0;
-  border-radius: 8px;
-  background: #e6e8e4;
+  border-radius: var(--radius);
+  background: var(--paper-deep);
   color: var(--h-soot);
   font-weight: 700;
   cursor: pointer;
@@ -821,7 +822,7 @@
 .a-empty {
   margin: 0;
   padding: 18px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--h-wall);
   color: var(--h-soot-2);
 }
@@ -834,17 +835,15 @@
   min-height: 104px;
   padding-right: 16px;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--h-wall);
   color: var(--h-soot);
   text-decoration: none;
-  box-shadow: 0 1px 0 rgb(30 35 38 / 12%), 0 0 0 1px rgb(30 35 38 / 6%);
-  transition: transform 150ms ease, box-shadow 150ms ease;
+  border: 1px solid var(--h-line);
 }
 
 .a-row:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgb(30 35 38 / 12%), 0 0 0 1px rgb(30 35 38 / 8%);
+  border-color: var(--h-soot);
 }
 
 .a-row:hover .h-chev {
@@ -860,7 +859,7 @@
   display: grid;
   place-items: center;
   align-self: stretch;
-  background: #8a9296;
+  background: var(--ink-soft);
   color: #fff;
   font: 800 64px/1 var(--h-mark);
   font-stretch: 62%;
@@ -876,13 +875,13 @@
 }
 
 .a-row.nodata .a-mark {
-  background: repeating-linear-gradient(-45deg, #d5d9d6 0 10px, #c3c8c5 10px 20px);
+  background: var(--paper-deep);
   color: transparent;
   -webkit-text-stroke: 2px var(--h-soot);
 }
 
 .a-row.ok .a-mark {
-  background: #dfe7e2;
+  background: var(--band);
   color: var(--h-green);
 }
 
@@ -925,7 +924,7 @@
 }
 
 .a-pic .stage {
-  border-radius: 6px;
+  border-radius: var(--radius);
 }
 
 .a-row.ok .a-head,
@@ -1023,7 +1022,7 @@
     margin-bottom: 12px;
     overflow: hidden;
     border: 1px solid rgb(30 35 38 / 10%);
-    border-radius: 8px;
+    border-radius: var(--radius);
     background: var(--h-wall);
   }
 

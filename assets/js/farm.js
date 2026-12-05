@@ -249,6 +249,6 @@
 
   window.CoopFarm = {
     flock, metrics, judge, worst, notLogged, totals, save, ageText, kindText, eggText, fmt,
-    guideFeed, guideLay, BAG_KG, CRATE,
+    aliveSeries, guideFeed, guideLay, BAG_KG, CRATE,
   };
 })();

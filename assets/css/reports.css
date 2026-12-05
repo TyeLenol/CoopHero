@@ -1,5 +1,7 @@
 /* Reports page: tabs, filters, tiles, charts, tables and the print window.
-   Uses the tokens in dashboard.css. */
+   Uses the tokens in dashboard.css: flat paper and ink, hairline rules,
+   near-square corners, no shadows; Archivo for numbers, IBM Plex Mono for
+   labels. */
 
 .rp-head {
   display: flex;
@@ -9,34 +11,8 @@
 }
 
 .rp-head h1 {
-  margin: 0 0 2px;
-  font-size: 28px;
-  font-weight: 400;
-}
-
-.rp-btn {
-  padding: 9px 16px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--ink);
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.rp-btn:hover {
-  background: #f3f5f3;
-}
-
-.rp-btn.primary {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: #fff;
-}
-
-.rp-btn.primary:hover {
-  background: #16663a;
+  margin-top: 4px;
+  font-size: 38px;
 }
 
 /* Tabs */
@@ -44,7 +20,7 @@
   display: flex;
   gap: 4px;
   margin-bottom: 14px;
-  border-bottom: 1px solid #dfe3df;
+  border-bottom: 1px solid var(--rule);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -56,7 +32,7 @@
   border-bottom: 3px solid transparent;
   background: none;
   color: var(--ink-soft);
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -66,8 +42,8 @@
 }
 
 .rp-tabs [role="tab"][aria-selected="true"] {
-  border-bottom-color: var(--primary);
-  color: var(--primary);
+  border-bottom-color: var(--field);
+  color: var(--field);
 }
 
 /* Filters */
@@ -120,19 +96,26 @@
   flex-direction: column;
   gap: 2px;
   padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--white);
 }
 
 .rp-tile-label {
   color: var(--ink-soft);
-  font-size: 13px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
 }
 
 .rp-tile-value {
-  font-size: 26px;
-  font-weight: 400;
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-stretch: 75%;
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
 }
 
 .rp-tile-sub,
@@ -143,12 +126,14 @@
 
 .rp-tile-delta.bad,
 td.bad {
-  color: var(--high-fg);
+  color: var(--barn);
+  font-weight: 700;
 }
 
 .rp-tile-delta.good,
 td.good {
-  color: var(--done-fg);
+  color: var(--field);
+  font-weight: 600;
 }
 
 .rp-tile .rp-st {
@@ -164,7 +149,7 @@ td.good {
 
 .rp-note.warn,
 .rp-muted.warn {
-  color: var(--med-fg);
+  color: var(--amber);
 }
 
 .rp-muted {
@@ -173,24 +158,23 @@ td.good {
 }
 
 .rp-h2 {
-  margin: 22px 0 10px;
-  font-size: 16px;
-  font-weight: 500;
+  margin: 24px 0 10px;
+  font-size: 20px;
 }
 
 .rp-card .rp-h2 {
   margin-top: 0;
 }
 
-/* Status tag: a shape and a word, never colour alone */
+/* Status tag: a shape and a word, never colour alone (as .tag) */
 .rp-st {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 12px;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
   font-weight: 500;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -199,29 +183,25 @@ td.good {
 }
 
 .rp-st.act {
-  background: var(--high-bg);
-  color: var(--high-fg);
+  color: var(--barn);
 }
 
 .rp-st.watch {
-  background: var(--med-bg);
-  color: var(--med-fg);
+  color: var(--amber);
 }
 
-.rp-st.ok {
-  background: var(--done-bg);
-  color: var(--done-fg);
+.rp-st.watch .rp-st-mark {
+  color: var(--straw);
 }
 
+.rp-st.ok,
 .rp-st.fixed {
-  background: var(--done-bg);
-  color: var(--done-fg);
+  color: var(--field);
 }
 
 .rp-st.missing,
 .rp-st.nodata,
 .rp-st.none {
-  background: #eef1ee;
   color: var(--ink-soft);
 }
 
@@ -241,9 +221,9 @@ td.good {
   min-width: 0;
   margin: 0;
   padding: 14px 16px 10px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--white);
 }
 
 .rc-head {
@@ -255,8 +235,10 @@ td.good {
 
 .rc figcaption strong {
   display: block;
-  font-size: 14px;
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-stretch: 85%;
+  font-weight: 800;
 }
 
 .rc figcaption span {
@@ -266,17 +248,17 @@ td.good {
 
 .rc-toggle {
   padding: 3px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--white);
   color: var(--ink-soft);
   font-size: 12px;
   cursor: pointer;
 }
 
 .rc-toggle[aria-pressed="true"] {
-  border-color: var(--primary);
-  color: var(--primary);
+  border-color: var(--field);
+  color: var(--field);
 }
 
 .rc-legend {
@@ -285,7 +267,8 @@ td.good {
   gap: 4px 14px;
   margin-top: 8px;
   color: var(--ink-soft);
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
 }
 
 .rc-key {
@@ -315,7 +298,8 @@ td.good {
   width: 14px;
   height: 10px;
   border-radius: 2px;
-  background: rgb(29 122 71 / 16%);
+  background: var(--band);
+  outline: 1px solid var(--rule);
 }
 
 .rc-plot {
@@ -331,15 +315,16 @@ td.good {
 }
 
 .rc-svg:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--field);
   outline-offset: 2px;
   border-radius: 6px;
 }
 
 .rc-tick,
 .rc-ref {
-  fill: var(--ink-soft);
-  font-size: 11px;
+  fill: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -354,10 +339,10 @@ td.good {
   z-index: 2;
   min-width: 120px;
   padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: none;
   font-size: 12px;
   pointer-events: none;
 }
@@ -387,7 +372,7 @@ td.good {
 .rc-tip-row.total {
   margin-top: 3px;
   padding-top: 3px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
 }
 
 .rc-tip-note {
@@ -414,9 +399,9 @@ td.good {
 
 .card-like {
   margin-top: 12px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--white);
 }
 
 .rc-tbl,
@@ -438,7 +423,7 @@ td.good {
 .sh-tbl th,
 .sh-tbl td {
   padding: 7px 10px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule);
   text-align: left;
   white-space: nowrap;
 }
@@ -447,9 +432,12 @@ td.good {
 .rp-rank thead th,
 .rp-days thead th,
 .sh-tbl thead th {
+  border-bottom: 2px solid var(--ink);
   color: var(--ink-soft);
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
   font-weight: 500;
+  text-transform: uppercase;
 }
 
 .rc-tbl tbody th,
@@ -471,9 +459,9 @@ th.n {
 }
 
 .rp-days {
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--white);
 }
 
 tbody tr:last-child th,
@@ -500,7 +488,7 @@ tbody tr:last-child td {
 .rp-switch input {
   width: 16px;
   height: 16px;
-  accent-color: var(--primary);
+  accent-color: var(--field);
 }
 
 /* One house */
@@ -524,9 +512,9 @@ tbody tr:last-child td {
 /* Problems and logging */
 .rp-card {
   padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--white);
 }
 
 .rp-strip-legend {
@@ -588,26 +576,26 @@ tbody tr:last-child td {
 }
 
 .rp-cell.act {
-  background: #ea4335;
+  background: var(--barn);
   color: #fff;
 }
 
 .rp-cell.watch {
-  background: #fbbc04;
-  color: #3c2a00;
+  background: var(--straw);
+  color: var(--ink);
 }
 
 .rp-cell.ok {
-  background: #cfe9d7;
+  background: var(--band);
 }
 
 .rp-cell.missing {
-  border: 1.5px dashed #9aa09a;
-  background: #fff;
+  border: 1.5px dashed var(--muted);
+  background: var(--white);
 }
 
 .rp-cell.none {
-  background: #f1f3f1;
+  background: var(--paper);
 }
 
 .rp-alerts {
@@ -624,9 +612,9 @@ tbody tr:last-child td {
   align-items: center;
   gap: 4px 10px;
   padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--white);
 }
 
 .rp-alerts a {
@@ -642,8 +630,9 @@ tbody tr:last-child td {
   max-height: none;
   padding: 0;
   border: 0;
-  border-radius: 20px;
-  box-shadow: 0 20px 60px rgb(0 0 0 / 25%);
+  border-radius: var(--radius);
+  box-shadow: none;
+  outline: 2px solid var(--ink);
 }
 
 .pd[open] {
@@ -652,7 +641,7 @@ tbody tr:last-child td {
 }
 
 .pd::backdrop {
-  background: rgb(20 24 20 / 45%);
+  background: rgb(29 33 28 / 45%);
 }
 
 .pd-side {
@@ -660,7 +649,7 @@ tbody tr:last-child td {
   flex-direction: column;
   gap: 14px;
   padding: 20px;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--rule);
   overflow-y: auto;
 }
 
@@ -672,9 +661,7 @@ tbody tr:last-child td {
 }
 
 .pd-top h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 500;
+  font-size: 22px;
 }
 
 .pd-close {
@@ -683,7 +670,7 @@ tbody tr:last-child td {
   flex: none;
   border: 0;
   border-radius: 50%;
-  background: #eef1ee;
+  background: var(--paper-deep);
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
@@ -707,9 +694,9 @@ tbody tr:last-child td {
 
 .pd-set select {
   padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--white);
   font: inherit;
 }
 
@@ -717,14 +704,14 @@ tbody tr:last-child td {
   display: flex;
   gap: 10px;
   padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
   cursor: pointer;
 }
 
 .pd-choice:has(input:checked) {
-  border-color: var(--primary);
-  background: var(--primary-soft);
+  border-color: var(--field);
+  background: var(--band);
 }
 
 .pd-choice span {
@@ -741,7 +728,7 @@ tbody tr:last-child td {
 
 .pd-choice input,
 .pd-check input {
-  accent-color: var(--primary);
+  accent-color: var(--field);
 }
 
 .pd-checks {
@@ -770,7 +757,7 @@ tbody tr:last-child td {
 
 .pd-preview {
   padding: 24px;
-  background: #e9ece9;
+  background: var(--paper-deep);
   overflow: auto;
 }
 
@@ -780,31 +767,31 @@ tbody tr:last-child td {
   min-height: 600px;
   margin: 0 auto;
   padding: 36px 40px;
-  background: #fff;
-  color: #1f1f1f;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 10%);
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: none;
+  outline: 1px solid var(--rule);
 }
 
 .sh-head {
   margin-bottom: 18px;
   padding-bottom: 12px;
-  border-bottom: 2px solid #1f1f1f;
+  border-bottom: 2px solid var(--ink);
 }
 
 .sh-brand {
-  color: var(--primary);
+  color: var(--field);
   font-weight: 700;
 }
 
 .sh-head h1 {
   margin: 2px 0 4px;
-  font-size: 24px;
-  font-weight: 500;
+  font-size: 28px;
 }
 
 .sh-head p {
   margin: 0;
-  color: #444;
+  color: var(--ink-soft);
   font-size: 13px;
 }
 
@@ -815,8 +802,7 @@ tbody tr:last-child td {
 
 .sh-sec h2 {
   margin: 0 0 8px;
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 17px;
 }
 
 .sh-sec p {
@@ -830,7 +816,7 @@ tbody tr:last-child td {
 
 .sheet .rp-tile {
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 
 .sheet .rp-tile-value {
@@ -839,7 +825,7 @@ tbody tr:last-child td {
 
 .sheet .rc {
   padding: 10px 12px 6px;
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 
 .sheet .rp-days {
@@ -865,7 +851,7 @@ tbody tr:last-child td {
 }
 
 .sh-line {
-  border-bottom: 1px solid #999;
+  border-bottom: 1px solid var(--muted);
 }
 
 .sh-sign {
@@ -880,7 +866,7 @@ tbody tr:last-child td {
 }
 
 .sh-facts dt {
-  color: #444;
+  color: var(--ink-soft);
 }
 
 .sh-facts dd {
@@ -928,7 +914,7 @@ tbody tr:last-child td {
 
   .pd-side {
     border-right: 0;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--rule);
     overflow: visible;
   }
 
@@ -986,7 +972,7 @@ tbody tr:last-child td {
   }
 
   body.printing {
-    background: #fff;
+    background: var(--white);
   }
 
   body.printing > :not(#print-root) {

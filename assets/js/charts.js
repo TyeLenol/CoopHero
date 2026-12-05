@@ -5,10 +5,10 @@
 // Exposes window.CoopCharts.
 (function () {
   const NS = 'http://www.w3.org/2000/svg';
-  const GRID = '#e8ebe8';
-  const BASE = '#c2c6c2';
-  const BAND = 'rgb(29 122 71 / 10%)';
-  const REF = '#9aa09a';
+  const GRID = '#e2dccd';
+  const BASE = '#1d211c';
+  const BAND = '#e5ede2';
+  const REF = '#6f6e65';
 
   const svgEl = (tag, attrs = {}) => {
     const n = document.createElementNS(NS, tag);
@@ -209,7 +209,7 @@
 
     // Reference lines.
     o.refs.forEach((r) => {
-      svg.append(svgEl('line', { x1: left, x2: left + pw, y1: y(r.y), y2: y(r.y), stroke: REF, 'stroke-width': 1 }));
+      svg.append(svgEl('line', { x1: left, x2: left + pw, y1: y(r.y), y2: y(r.y), stroke: REF, 'stroke-width': 1, 'stroke-dasharray': '4 3' }));
       const tx = svgEl('text', { x: left + 4, y: y(r.y) - 4, class: 'rc-ref' });
       tx.textContent = r.name;
       svg.append(tx);
@@ -256,7 +256,7 @@
           const lone = v != null && s.values[i - 1] == null && s.values[i + 1] == null;
           const lastI = s.values.findLastIndex((u) => u != null);
           if (lone || i === lastI) {
-            svg.append(svgEl('circle', { cx: x(i), cy: y(v), r: 4, fill: s.color, stroke: '#fff', 'stroke-width': 2 }));
+            svg.append(svgEl('circle', { cx: x(i), cy: y(v), r: 4, fill: s.color, stroke: '#fffdf8', 'stroke-width': 2 }));
           }
         });
       });
@@ -284,12 +284,12 @@
     function show(i) {
       cur = Math.max(0, Math.min(n - 1, i));
       hover.textContent = '';
-      if (bars) hover.append(svgEl('rect', { x: left + slot * cur, y: top, width: slot, height: ph, fill: 'rgb(0 0 0 / 4%)' }));
+      if (bars) hover.append(svgEl('rect', { x: left + slot * cur, y: top, width: slot, height: ph, fill: 'rgb(29 33 28 / 6%)' }));
       else {
-        hover.append(svgEl('line', { x1: x(cur), x2: x(cur), y1: top, y2: top + ph, stroke: '#9aa09a', 'stroke-width': 1 }));
+        hover.append(svgEl('line', { x1: x(cur), x2: x(cur), y1: top, y2: top + ph, stroke: '#1d211c', 'stroke-width': 1, 'stroke-dasharray': '2 3' }));
         shown.forEach((s) => {
           const v = s.values[cur];
-          if (v != null) hover.append(svgEl('circle', { cx: x(cur), cy: y(v), r: 4, fill: s.color, stroke: '#fff', 'stroke-width': 2 }));
+          if (v != null) hover.append(svgEl('circle', { cx: x(cur), cy: y(v), r: 4, fill: s.color, stroke: '#fffdf8', 'stroke-width': 2 }));
         });
       }
       tip.textContent = '';
