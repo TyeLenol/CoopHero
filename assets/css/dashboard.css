@@ -228,24 +228,6 @@ p {
   -webkit-backdrop-filter: blur(20px);
 }
 
-.menu-head {
-  display: grid;
-  gap: 2px;
-  padding: 8px 14px 10px;
-}
-
-.menu-label {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  text-transform: uppercase;
-}
-
-.menu-email {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
 .menu-item {
   display: block;
   width: 100%;
@@ -265,8 +247,13 @@ p {
 }
 
 .menu-item.danger {
-  color: var(--barn);
+  color: #c5221f;
   font-weight: 600;
+}
+
+.menu-item.danger:hover,
+.menu-item.danger:focus-visible {
+  background: #fce8e6;
 }
 
 .menu-divider {
@@ -1425,16 +1412,17 @@ p {
 }
 
 @media (width <= 700px) {
+  /* Phones: brand and account on top, the five links centred below. */
   .nav {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: 1fr auto;
     gap: 8px;
-  }
-
-  .brand-text {
-    display: none;
+    height: auto;
+    padding: 8px 10px;
   }
 
   .nav-links {
+    grid-column: 1 / -1;
+    grid-row: 2;
     justify-self: center;
     max-width: 100%;
     overflow-x: auto;
@@ -1442,7 +1430,8 @@ p {
   }
 
   .nav-links a {
-    padding: 7px 10px;
+    padding: 6px 9px;
+    font-size: 13.5px;
   }
 
   .wrap {

@@ -52,9 +52,6 @@
     window.CoopShell.demo = true;
     $('account-button').textContent = 'D';
     $('account-button').setAttribute('aria-label', 'Demo account');
-    $('menu-email').textContent = 'Demo farm, sample data';
-    const signOut = document.querySelector('[data-action="sign-out"]');
-    if (signOut) signOut.textContent = 'Leave demo';
 
     const banner = el('div', 'demo-banner');
     banner.setAttribute('role', 'note');
@@ -86,7 +83,6 @@
       const email = session.user.email || '';
       $('account-button').textContent = email.charAt(0).toUpperCase() || '?';
       $('account-button').setAttribute('aria-label', 'Account: ' + email);
-      $('menu-email').textContent = email;
       document.body.hidden = false;
       return session;
     });
