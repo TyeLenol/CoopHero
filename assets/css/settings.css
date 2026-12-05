@@ -139,7 +139,7 @@
   justify-self: start;
   min-height: 40px;
   border: 2px solid var(--danger);
-  background: transparent;
+  background: var(--white);
   color: var(--danger);
 }
 
