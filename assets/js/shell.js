@@ -93,13 +93,21 @@
   const menu = $('account-menu');
   const items = () => [...menu.querySelectorAll('[role="menuitem"]')];
 
-  // Light / dark switch, in the account menu and the phone sidebar (more choices in Settings > Look).
-  const themeLabel = () => (window.CoopTheme?.isDark() ? 'Switch to light' : 'Switch to dark');
-  const themeItem = el('button', 'menu-item', themeLabel());
-  Object.assign(themeItem, { type: 'button' });
-  themeItem.setAttribute('role', 'menuitem');
-  themeItem.dataset.action = 'theme';
-  menu.querySelector('[data-action="settings"]').after(themeItem);
+  // Light / dark switch next to the account button (more choices in Settings > Look).
+  const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+  const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const themeButton = el('button', 'theme-toggle');
+  themeButton.type = 'button';
+  function showTheme() {
+    const dark = window.CoopTheme?.isDark();
+    themeButton.innerHTML = dark ? SUN : MOON;
+    themeButton.setAttribute('aria-label', dark ? 'Switch to light' : 'Switch to dark');
+    themeButton.title = themeButton.getAttribute('aria-label');
+  }
+  themeButton.addEventListener('click', () => window.CoopTheme?.set(window.CoopTheme.isDark() ? 'light' : 'dark'));
+  window.addEventListener('coop:theme', showTheme);
+  showTheme();
+  if (window.CoopTheme) menuButton.before(themeButton);
 
   function openMenu() {
     menu.hidden = false;
@@ -141,9 +149,7 @@
   });
 
   async function runAction(action) {
-    if (action === 'theme' && window.CoopTheme) {
-      window.CoopTheme.set(window.CoopTheme.isDark() ? 'light' : 'dark');
-    } else if (action === 'settings') {
+    if (action === 'settings') {
       window.location.assign('settings.html#account');
     } else if (action === 'sign-out') {
       if (demo) {
@@ -209,17 +215,10 @@
   const settings = el('button', 'drawer-action', 'Account settings');
   settings.type = 'button';
   settings.dataset.action = 'settings';
-  const themeDrawer = el('button', 'drawer-action', themeLabel());
-  themeDrawer.type = 'button';
-  themeDrawer.dataset.action = 'theme';
-  window.addEventListener('coop:theme', () => {
-    themeItem.textContent = themeLabel();
-    themeDrawer.textContent = themeLabel();
-  });
   const out = el('button', 'drawer-action danger', 'Sign out');
   out.type = 'button';
   out.dataset.action = 'sign-out';
-  foot.append(who, settings, themeDrawer, out);
+  foot.append(who, settings, out);
   foot.addEventListener('click', (e) => {
     const action = e.target.closest('[data-action]')?.dataset.action;
     if (action === 'settings') closeDrawer(true);
