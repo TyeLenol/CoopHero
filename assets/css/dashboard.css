@@ -550,6 +550,12 @@ button {
   background: var(--alert);
 }
 
+/* Camera offline: hollow grey dot. */
+.pip.off {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px #8a9296;
+}
+
 /* House switcher: segmented buttons */
 .seg {
   display: inline-flex;
@@ -621,6 +627,33 @@ button {
 
 .sw.alert {
   border-color: var(--alert);
+}
+
+/* ---------- Farm today ---------- */
+.farm-today {
+  margin-bottom: 18px;
+}
+
+.farm-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.farm-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.stats.farm-stats {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  font-variant-numeric: tabular-nums;
+}
+
+.farm-stats .value {
+  font-weight: 500;
 }
 
 /* ---------- Data view ---------- */
@@ -1047,6 +1080,34 @@ button {
   font-size: 12px;
 }
 
+
+/* A camera that stopped sending pictures. */
+.cam-offline {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  gap: 4px;
+  padding: 12px;
+  background: #23292c;
+  color: #c9d0d3;
+  text-align: center;
+  font-size: 14px;
+}
+
+.cam-offline strong {
+  color: #fff;
+  font-size: 18px;
+}
+
+.stage.mini .cam-offline {
+  font-size: 11px;
+}
+
+.stage.mini .cam-offline strong {
+  font-size: 13px;
+}
 
 @media (width <= 1100px) {
   .layout,

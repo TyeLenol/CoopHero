@@ -7,8 +7,10 @@
     "lint:html": "html-validate \"*.html\"",
     "lint:css": "stylelint \"assets/css/**/*.css\"",
     "lint:js": "eslint \"assets/js/**/*.js\"",
-    "check:links": "node scripts/check-links.mjs index.html login.html reset-password.html dashboard.html live.html houses.html house.html",
-    "lint": "npm run lint:html && npm run lint:css && npm run lint:js && npm run check:links"
+    "check:links": "node scripts/check-links.mjs index.html login.html reset-password.html dashboard.html live.html houses.html house.html alerts.html alert.html",
+    "lint": "npm run lint:html && npm run lint:css && npm run lint:js && npm run check:links && npm run check:stamps",
+    "stamp": "node scripts/stamp-assets.mjs",
+    "check:stamps": "node scripts/stamp-assets.mjs --check"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

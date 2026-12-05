@@ -7,17 +7,20 @@
   const rank = { ok: 0, watch: 1, alert: 2 };
   const worst = (statuses) => statuses.reduce((w, s) => (rank[s] > rank[w] ? s : w), 'ok');
 
-  const birdsOf = (camId) => data.birds[camId] || [];
+  // An offline camera sends no picture, so it has no birds to show.
+  const birdsOf = (camId) => (data.cameras.find((c) => c.id === camId)?.offline ? [] : data.birds[camId] || []);
   const find = (camId) => data.cameras.find((c) => c.id === camId);
   const houses = [...new Set(data.cameras.map((c) => c.house))];
   const camerasIn = (house) => data.cameras.filter((c) => c.house === house);
-  const cameraStatus = (camId) => worst(birdsOf(camId).map((b) => b.status));
+  const cameraStatus = (camId) => (find(camId)?.offline ? 'off' : worst(birdsOf(camId).map((b) => b.status)));
   const houseStatus = (house) => worst(camerasIn(house).map((c) => cameraStatus(c.id)));
   const statusWord = { ok: 'all normal', watch: 'something to watch', alert: 'needs a look' };
 
   const clock = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   function summary(camId) {
+    const cam = find(camId);
+    if (cam?.offline) return `No picture since ${cam.offline}`;
     const birds = birdsOf(camId);
     const alerts = birds.filter((b) => b.status === 'alert').length;
     const watch = birds.filter((b) => b.status === 'watch').length;
@@ -30,6 +33,14 @@
   // Draw a camera's bird boxes into `container` (positions are % of the frame).
   function drawBirds(container, camId, { focusBird = null, labels = true } = {}) {
     container.textContent = '';
+    const cam = find(camId);
+    if (cam?.offline) {
+      const off = el('div', 'cam-offline');
+      off.append(el('strong', '', 'No picture'), el('span', '', `${cam.name} hasn’t sent a picture since ${cam.offline}.`));
+      if (labels) off.append(el('span', '', 'Check its power and the Wi‑Fi box.'));
+      container.append(off);
+      return;
+    }
     birdsOf(camId).forEach((b) => {
       const box = el('div', 'bird ' + b.status);
       box.style.left = b.x + '%';
