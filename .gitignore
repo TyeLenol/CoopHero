@@ -1,3 +1,11 @@
 node_modules/
 *.log
 .DS_Store
+
+# detection spike: weights, videos, results
+detection/.venv/
+detection/out/
+*.pt
+*.ogv
+*.webm
+*.mp4
