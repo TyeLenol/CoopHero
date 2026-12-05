@@ -1,0 +1,565 @@
+/* Houses pages: a painted signboard per house in its status colour
+   (Ghana flag red, gold and green), with camera pictures below. */
+:root {
+  --h-red: #ce1126;
+  --h-gold: #fcd116;
+  --h-gold-ink: #6e5200;
+  --h-green: #006b3f;
+  --h-soot: #1e2326;
+  --h-soot-2: #4d575c;
+  --h-wall: #fafaf7;
+  --h-line: #dfe2df;
+  --h-mark: "Archivo", "Arial Narrow", "Roboto Condensed", sans-serif;
+}
+
+.houses-page .wrap {
+  max-width: 1160px;
+  font-size: 16px;
+}
+
+.h-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 20px;
+}
+
+.h-head h1 {
+  margin: 0;
+  font: 700 40px/1 var(--h-mark);
+  font-stretch: 80%;
+}
+
+.h-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+}
+
+.h-count {
+  color: var(--h-soot-2);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.h-updated {
+  margin: 0;
+  color: var(--h-soot-2);
+  font-size: 15px;
+}
+
+/* ---------- Signboard ---------- */
+.h-board {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 70px;
+  padding: 0 18px 0 16px;
+  background: #8a9296;
+  color: #fff;
+}
+
+.h-letter {
+  font: 800 80px/0.78 var(--h-mark);
+  font-stretch: 62%;
+  letter-spacing: -0.03em;
+  transform: translateY(6px);
+}
+
+.h-name h1,
+.h-name h2 {
+  margin: 0;
+  font: 700 26px/1 var(--h-mark);
+  font-stretch: 85%;
+}
+
+.h-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.h-icon,
+.h-icon svg {
+  display: inline-flex;
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+
+.h-who {
+  margin-left: auto;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.act .h-board {
+  background: var(--h-red);
+}
+
+.act .h-board .mark {
+  stroke: var(--h-red);
+}
+
+.watch .h-board {
+  background: var(--h-gold);
+  color: var(--h-soot);
+}
+
+.watch .h-board .mark {
+  stroke: var(--h-gold);
+}
+
+.ok .h-board {
+  background: var(--h-green);
+}
+
+.nodata .h-board {
+  background: repeating-linear-gradient(-45deg, #d5d9d6 0 14px, #c3c8c5 14px 28px);
+  color: var(--h-soot);
+}
+
+.nodata .h-letter {
+  color: transparent;
+  -webkit-text-stroke: 2.5px var(--h-soot);
+}
+
+/* ---------- Cards on houses.html ---------- */
+.h-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.h-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--h-wall);
+  color: var(--h-soot);
+  text-decoration: none;
+  box-shadow: 0 1px 0 rgb(30 35 38 / 12%), 0 0 0 1px rgb(30 35 38 / 6%);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.h-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgb(30 35 38 / 14%), 0 0 0 1px rgb(30 35 38 / 8%);
+}
+
+.h-card:focus-visible {
+  outline: 3px solid var(--h-soot);
+  outline-offset: 3px;
+}
+
+.h-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 16px;
+}
+
+.h-pics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.h-pic {
+  position: relative;
+}
+
+.h-pic .stage {
+  border-radius: 6px;
+}
+
+.h-cam-name {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgb(0 0 0 / 55%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.h-off {
+  display: grid;
+  place-items: center;
+  background: #23292c;
+  color: #c9d0d3;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.h-off-icon,
+.h-off-icon svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+  margin: 0 auto 4px;
+}
+
+.h-problem {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.h-problem span {
+  display: block;
+  margin-top: 3px;
+  color: var(--h-soot-2);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.h-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--h-line);
+  font-weight: 700;
+}
+
+.h-chev,
+.h-chev svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  transition: transform 150ms ease;
+}
+
+.h-card:hover .h-chev {
+  transform: translateX(3px);
+}
+
+.act .h-open {
+  color: var(--h-red);
+}
+
+.ok .h-open {
+  color: var(--h-green);
+}
+
+/* ---------- One house on house.html ---------- */
+.h-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin-bottom: 8px;
+  color: var(--h-soot);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.h-back svg {
+  width: 22px;
+  height: 22px;
+}
+
+.h-house {
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--h-wall);
+  color: var(--h-soot);
+}
+
+.h-house .h-board {
+  min-height: 84px;
+}
+
+.h-house .h-letter {
+  font-size: 96px;
+}
+
+.h-house .h-name h1 {
+  font-size: 32px;
+}
+
+.h-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 30px;
+  padding: 22px;
+}
+
+.h-view .stage {
+  border-radius: 6px;
+}
+
+.h-switch {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.h-switch button {
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: #e6e8e4;
+  color: var(--h-soot);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.h-switch button[aria-pressed="true"] {
+  background: var(--h-soot);
+  color: #fff;
+}
+
+.h-sec {
+  margin: 0 0 8px;
+  font: 700 22px/1.1 var(--h-mark);
+  font-stretch: 85%;
+}
+
+.h-what {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.h-since {
+  margin: 6px 0 0;
+  color: var(--h-soot-2);
+}
+
+.h-steps {
+  margin-top: 24px;
+}
+
+.h-todo {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.h-todo li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 12px;
+  align-items: start;
+  font-size: 18px;
+  line-height: 1.35;
+  counter-increment: step;
+}
+
+.h-todo li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--h-soot);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.h-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn.urgent {
+  background: var(--h-red);
+  color: #fff;
+}
+
+.btn.main {
+  background: var(--h-green);
+  color: #fff;
+}
+
+.btn.plain {
+  background: transparent;
+  color: var(--h-soot);
+  box-shadow: inset 0 0 0 1.5px #cfd4d1;
+}
+
+.btn.small {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.btn-icon,
+.btn-icon svg {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+}
+
+.h-today {
+  padding: 6px 22px 22px;
+}
+
+.h-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border-top: 2px solid var(--h-soot);
+}
+
+.h-facts > div {
+  padding: 14px 16px 14px 0;
+  border-bottom: 1px solid var(--h-line);
+}
+
+.h-facts dt {
+  color: var(--h-soot-2);
+  font-size: 15px;
+}
+
+.h-facts dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.h-facts dd .btn {
+  margin-left: auto;
+}
+
+.h-facts .act dd {
+  color: var(--h-red);
+}
+
+.h-facts .watch dd {
+  color: var(--h-gold-ink);
+}
+
+.h-facts .ok dd {
+  color: var(--h-green);
+}
+
+/* ---------- Smaller screens ---------- */
+@media (width <= 900px) {
+  .h-grid,
+  .h-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .h-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width <= 600px) {
+  .h-head h1 {
+    font-size: 34px;
+  }
+
+  .h-board {
+    gap: 4px 12px;
+    min-height: 62px;
+    padding: 0 12px;
+  }
+
+  .h-letter,
+  .h-house .h-letter {
+    font-size: 66px;
+  }
+
+  .h-name h1,
+  .h-name h2,
+  .h-house .h-name h1 {
+    font-size: 23px;
+  }
+
+  .h-who {
+    flex: 1 1 100%;
+    margin: 0 0 10px;
+  }
+
+  .h-body {
+    padding: 12px;
+  }
+
+  .h-problem {
+    font-size: 18px;
+  }
+
+  .h-main {
+    gap: 22px;
+    padding: 14px;
+  }
+
+  .h-what {
+    font-size: 19px;
+  }
+
+  .h-todo li {
+    font-size: 17px;
+  }
+
+  .h-acts .btn {
+    flex: 1 1 100%;
+    min-height: 56px;
+    font-size: 17px;
+  }
+
+  .h-today {
+    padding: 4px 14px 16px;
+  }
+
+  .h-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .h-facts > div {
+    padding-right: 0;
+  }
+}
