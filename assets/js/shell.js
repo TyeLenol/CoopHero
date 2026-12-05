@@ -93,6 +93,14 @@
   const menu = $('account-menu');
   const items = () => [...menu.querySelectorAll('[role="menuitem"]')];
 
+  // Light / dark switch, in the account menu and the phone sidebar (more choices in Settings > Look).
+  const themeLabel = () => (window.CoopTheme?.isDark() ? 'Switch to light' : 'Switch to dark');
+  const themeItem = el('button', 'menu-item', themeLabel());
+  Object.assign(themeItem, { type: 'button' });
+  themeItem.setAttribute('role', 'menuitem');
+  themeItem.dataset.action = 'theme';
+  menu.querySelector('[data-action="settings"]').after(themeItem);
+
   function openMenu() {
     menu.hidden = false;
     menuButton.setAttribute('aria-expanded', 'true');
@@ -133,7 +141,9 @@
   });
 
   async function runAction(action) {
-    if (action === 'settings') {
+    if (action === 'theme' && window.CoopTheme) {
+      window.CoopTheme.set(window.CoopTheme.isDark() ? 'light' : 'dark');
+    } else if (action === 'settings') {
       window.location.assign('settings.html#account');
     } else if (action === 'sign-out') {
       if (demo) {
@@ -199,10 +209,17 @@
   const settings = el('button', 'drawer-action', 'Account settings');
   settings.type = 'button';
   settings.dataset.action = 'settings';
+  const themeDrawer = el('button', 'drawer-action', themeLabel());
+  themeDrawer.type = 'button';
+  themeDrawer.dataset.action = 'theme';
+  window.addEventListener('coop:theme', () => {
+    themeItem.textContent = themeLabel();
+    themeDrawer.textContent = themeLabel();
+  });
   const out = el('button', 'drawer-action danger', 'Sign out');
   out.type = 'button';
   out.dataset.action = 'sign-out';
-  foot.append(who, settings, out);
+  foot.append(who, settings, themeDrawer, out);
   foot.addEventListener('click', (e) => {
     const action = e.target.closest('[data-action]')?.dataset.action;
     if (action === 'settings') closeDrawer(true);

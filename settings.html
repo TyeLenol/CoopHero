@@ -14,7 +14,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="assets/css/dashboard.css?v=0164c60c" />
-    <link rel="stylesheet" href="assets/css/settings.css?v=af6a45f9" />
+    <link rel="stylesheet" href="assets/css/settings.css?v=765c1fa5" />
   </head>
   <body class="settings-page" hidden>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -96,10 +96,23 @@
 
           <section id="flocks" class="st-sec" aria-labelledby="flocks-h">
             <h2 id="flocks-h">Houses and flocks</h2>
-            <p class="note">The flock in each house now. Birds placed sets how deaths and feed per bird are counted on every page.</p>
+            <p class="note">Your houses and the flock in each now. Add, rename or remove a house, and choose broilers or layers. Birds placed sets how deaths and feed per bird are counted on every page.</p>
             <form id="form-flocks" class="st-form" novalidate>
               <div id="flock-list" class="st-flocks"></div>
-              <div class="st-actions"><button class="btn btn-primary" type="submit">Save flocks</button></div>
+              <datalist id="breed-list">
+                <option value="Cobb 500"></option>
+                <option value="Ross 308"></option>
+                <option value="Arbor Acres"></option>
+                <option value="Hubbard"></option>
+                <option value="Hy-Line Brown"></option>
+                <option value="Lohmann Brown"></option>
+                <option value="ISA Brown"></option>
+                <option value="Bovans Brown"></option>
+              </datalist>
+              <div class="st-actions">
+                <button id="add-house" class="btn" type="button">Add a house</button>
+                <button class="btn btn-primary" type="submit">Save houses</button>
+              </div>
             </form>
           </section>
 
@@ -250,9 +263,9 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
     <script src="assets/js/config.js?v=4a66e778"></script>
     <script src="assets/js/auth.js?v=718274a6"></script>
-    <script src="assets/js/shell.js?v=82b35d37"></script>
-    <script src="assets/js/demo-data.js?v=d4e88316"></script>
-    <script src="assets/js/farm.js?v=70b0612e"></script>
-    <script src="assets/js/settings.js?v=422b2964"></script>
+    <script src="assets/js/shell.js?v=2fe74843"></script>
+    <script src="assets/js/demo-data.js?v=4ca5a5cd"></script>
+    <script src="assets/js/farm.js?v=a0c37c72"></script>
+    <script src="assets/js/settings.js?v=1abe1ffd"></script>
   </body>
 </html>

@@ -11,7 +11,7 @@
   // An offline camera sends no picture, so it has no birds to show.
   const birdsOf = (camId) => (data.cameras.find((c) => c.id === camId)?.offline ? [] : data.birds[camId] || []);
   const find = (camId) => data.cameras.find((c) => c.id === camId);
-  const houses = [...new Set(data.cameras.map((c) => c.house))];
+  const houses = Object.keys(data.flocks); // a new house may have no cameras yet
   const camerasIn = (house) => data.cameras.filter((c) => c.house === house);
   const cameraStatus = (camId) => (find(camId)?.offline ? 'off' : worst(birdsOf(camId).map((b) => b.status)));
   const houseStatus = (house) => worst(camerasIn(house).map((c) => cameraStatus(c.id)));
