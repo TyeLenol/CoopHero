@@ -699,24 +699,13 @@
   }
 
   .a-mark {
-    grid-row: span 2;
     font-size: 48px;
   }
 
-  .a-pic {
-    grid-row: 2;
-    grid-column: 2;
-    width: 150px;
-    padding-bottom: 12px;
-  }
-
-  .a-text {
-    padding-bottom: 4px;
-  }
-
-  .a-row .h-chev {
-    grid-row: 1 / span 2;
-    grid-column: 3;
+  /* On a phone the lists stay short: pictures show once a card is opened. */
+  .a-pic,
+  .h-pics {
+    display: none;
   }
 
   .a-title {
