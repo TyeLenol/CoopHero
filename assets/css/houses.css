@@ -1,19 +1,19 @@
 /* Houses pages: a painted signboard per house in its status colour
-   (Ghana flag red, gold and green), with camera pictures below. */
+   (barn red, straw, field green), with camera pictures below. Flat colour
+   and square corners, like the rest of CoopHero. */
 :root {
-  --h-red: #ce1126;
-  --h-gold: #fcd116;
-  --h-gold-ink: #6e5200;
-  --h-green: #006b3f;
-  --h-soot: #1e2326;
-  --h-soot-2: #4d575c;
-  --h-wall: #fafaf7;
-  --h-line: #dfe2df;
-  --h-mark: "Archivo", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --h-red: var(--barn);
+  --h-gold: var(--straw);
+  --h-gold-ink: var(--amber);
+  --h-green: var(--field);
+  --h-soot: var(--ink);
+  --h-soot-2: var(--ink-soft);
+  --h-wall: var(--white);
+  --h-line: var(--rule);
+  --h-mark: var(--font-display);
 }
 
 .houses-page .wrap {
-  max-width: 1160px;
   font-size: 16px;
 }
 
@@ -28,7 +28,7 @@
 
 .h-head h1 {
   margin: 0;
-  font: 700 40px/1 var(--h-mark);
+  font: 800 38px/1 var(--h-mark);
   font-stretch: 80%;
 }
 
@@ -59,7 +59,7 @@
   gap: 4px 16px;
   min-height: 70px;
   padding: 0 18px 0 16px;
-  background: #8a9296;
+  background: var(--ink-soft);
   color: #fff;
 }
 
@@ -122,7 +122,7 @@
 }
 
 .nodata .h-board {
-  background: repeating-linear-gradient(-45deg, #d5d9d6 0 14px, #c3c8c5 14px 28px);
+  background: var(--paper-deep);
   color: var(--h-soot);
 }
 
@@ -146,22 +146,14 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  border-radius: 8px;
+  border: 1px solid var(--h-line);
   background: var(--h-wall);
   color: var(--h-soot);
   text-decoration: none;
-  box-shadow: 0 1px 0 rgb(30 35 38 / 12%), 0 0 0 1px rgb(30 35 38 / 6%);
-  transition: transform 150ms ease, box-shadow 150ms ease;
 }
 
 .h-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgb(30 35 38 / 14%), 0 0 0 1px rgb(30 35 38 / 8%);
-}
-
-.h-card:focus-visible {
-  outline: 3px solid var(--h-soot);
-  outline-offset: 3px;
+  border-color: var(--h-soot);
 }
 
 .h-body {
@@ -182,27 +174,22 @@
   position: relative;
 }
 
-.h-pic .stage {
-  border-radius: 6px;
-}
-
 .h-cam-name {
   position: absolute;
   top: 6px;
   left: 6px;
   padding: 2px 7px;
-  border-radius: 5px;
-  background: rgb(0 0 0 / 55%);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 500;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 11px;
 }
 
 .h-off {
   display: grid;
   place-items: center;
-  background: #23292c;
-  color: #c9d0d3;
+  background: var(--paper-deep);
+  color: var(--ink-soft);
   text-align: center;
   font-size: 13px;
   font-weight: 700;
@@ -218,16 +205,20 @@
 
 .h-problem {
   margin: 0;
-  font-size: 19px;
-  font-weight: 700;
-  line-height: 1.3;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-stretch: 85%;
+  font-weight: 800;
+  line-height: 1.2;
 }
 
 .h-problem span {
   display: block;
   margin-top: 3px;
   color: var(--h-soot-2);
-  font-size: 16px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-stretch: 100%;
   font-weight: 400;
 }
 
@@ -280,7 +271,7 @@
 
 .h-house {
   overflow: hidden;
-  border-radius: 8px;
+  border: 1px solid var(--h-line);
   background: var(--h-wall);
   color: var(--h-soot);
 }
@@ -304,10 +295,6 @@
   padding: 22px;
 }
 
-.h-view .stage {
-  border-radius: 6px;
-}
-
 .h-switch {
   display: flex;
   gap: 6px;
@@ -317,9 +304,9 @@
 .h-switch button {
   flex: 1;
   min-height: 44px;
-  border: 0;
-  border-radius: 8px;
-  background: #e6e8e4;
+  border: 1px solid var(--h-soot);
+  border-radius: var(--radius);
+  background: var(--h-wall);
   color: var(--h-soot);
   font-weight: 700;
   cursor: pointer;
@@ -376,10 +363,10 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 50%;
   background: var(--h-soot);
   color: #fff;
-  font-size: 16px;
+  font-family: var(--font-mono);
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -397,8 +384,8 @@
   gap: 8px;
   min-height: 48px;
   padding: 0 20px;
-  border: 0;
-  border-radius: 12px;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
   font-size: 16px;
   font-weight: 700;
   text-decoration: none;
@@ -416,9 +403,9 @@
 }
 
 .btn.plain {
+  border-color: var(--h-soot);
   background: transparent;
   color: var(--h-soot);
-  box-shadow: inset 0 0 0 1.5px #cfd4d1;
 }
 
 .btn.small {

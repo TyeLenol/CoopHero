@@ -149,6 +149,6 @@
 
   // ---------- Pages that don't exist yet ----------
   document.querySelectorAll('a[aria-disabled="true"]').forEach((link) => {
-    link.addEventListener('click', () => toast(link.textContent.trim() + ' is coming soon.'));
+    link.addEventListener('click', () => toast((link.dataset.name || link.textContent.trim()) + ' is coming soon.'));
   });
 })();

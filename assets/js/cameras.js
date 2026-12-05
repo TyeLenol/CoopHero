@@ -15,7 +15,7 @@
   const houseStatus = (house) => worst(camerasIn(house).map((c) => cameraStatus(c.id)));
   const statusWord = { ok: 'all normal', watch: 'something to watch', alert: 'needs a look' };
 
-  const clock = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const clock = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
   function summary(camId) {
     const birds = birdsOf(camId);

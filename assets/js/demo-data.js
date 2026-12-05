@@ -65,22 +65,38 @@ window.COOPHERO_DEMO = {
     { id: 'a4', severity: 'resolved', title: 'Bird #05 checked', where: 'House A · Pen 1', detail: 'False alarm', ago: '1h ago', camera: 'A1', bird: null },
   ],
 
-  stats: [
-    { label: 'Birds tracked', value: '1,248', note: 'Across 8 cameras', trend: 'good' },
-    { label: 'Open alerts', value: '3', note: '1 high since 14:30', trend: 'bad' },
-    { label: 'Flock activity', value: '86%', note: '+2% vs yesterday', trend: 'good' },
-    { label: 'Avg response time', value: '12m', note: '4m faster than last week', trend: 'good' },
-  ],
+  // Numbers for the Overview page. A sample farm at 11:10 on flock day 24.
+  // Birds, deaths and feeding come from the cameras; temperature and water
+  // from house sensors. Hourly arrays start at 00:00.
+  overview: {
+    updated: '11:10',
+    hour: 11,
+    placed: 1260,
+    alive: 1248,
+    aliveTrend: [1260, 1258, 1257, 1257, 1256, 1253, 1249, 1248],
+    deathsToday: 1,
+    deaths7: [2, 1, 0, 1, 3, 1, 1],
+    deathLimit: 1, // % per week before it counts as a problem
+    target: [22, 26], // °C for birds this age
+    temp: [25.1, 24.8, 24.6, 24.4, 24.3, 24.2, 24.6, 25.3, 26.0, 26.7, 27.2, 27.6],
+    tempHottest: [25.6, 25.3, 25.0, 24.9, 24.8, 24.8, 25.2, 26.1, 27.1, 27.9, 28.6, 29.1],
+    hottest: 'House A',
+    // % of birds at the feeders each hour, and what is normal for day 24.
+    feed: [6, 5, 5, 4, 5, 8, 22, 34, 38, 33, 30, 28],
+    feedNormal: [6, 5, 5, 5, 6, 9, 24, 36, 40, 37, 33, 30, 30, 31, 32, 33, 35, 38, 36, 30, 22, 14, 9, 7],
+    feedPct: 92,
+    water: [12, 10, 9, 8, 8, 10, 14, 17, 19, 20, 21, 20],
+    waterExpected: 175,
+    alertsByHour: [0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 3, 3],
+    houses: {
+      'House A': { deaths: 1, temp: 29.1, feed: 81, water: 39 },
+      'House B': { deaths: 0, temp: 26.3, feed: 96, water: 42 },
+      'House C': { deaths: 0, temp: 27.6, feed: 95, water: 41 },
+      'House D': { deaths: 0, temp: 27.4, feed: 98, water: 46 },
+    },
+    resolved: [{ text: 'Bird #05 in House A, false alarm', time: '10:02' }],
+  },
 
-  // Flock activity % over the last 24h, one point per hour.
-  activity: [72, 70, 68, 66, 65, 67, 74, 82, 88, 90, 89, 87, 85, 86, 88, 87, 84, 83, 85, 86, 84, 80, 76, 74],
-
-  houses: [
-    { name: 'House A', activity: 78, status: 'high', note: '2 open alerts' },
-    { name: 'House B', activity: 84, status: 'medium', note: '1 open alert' },
-    { name: 'House C', activity: 93, status: 'ok', note: 'No alerts' },
-    { name: 'House D', activity: 91, status: 'ok', note: 'No alerts' },
-  ],
   // Per-house details for the Houses pages. The status itself is worked out
   // from the cameras (see houses.js); this holds the words around it.
   houseInfo: {
@@ -89,6 +105,7 @@ window.COOPHERO_DEMO = {
       day: 24,
       days: 42,
       since: '08:30',
+      spot: 'Pen 3',
       camera: 'A2',
       bird: 18,
       headline: 'One bird hasn’t moved for 2 hours, and the others are moving much less than normal.',
@@ -107,6 +124,7 @@ window.COOPHERO_DEMO = {
       day: 24,
       days: 42,
       since: '09:55',
+      spot: 'Pen 1',
       camera: 'B1',
       bird: 51,
       headline: 'A few birds are bunched by the west wall.',
@@ -125,6 +143,7 @@ window.COOPHERO_DEMO = {
       day: 24,
       days: 42,
       since: '07:55',
+      spot: 'Camera 2',
       headline: 'Camera 2 stopped sending pictures.',
       note: 'Half of House C isn’t being watched since 07:55.',
       detail: 'Camera 2 hasn’t sent a picture since 07:55, so half of House C isn’t being watched. The birds Camera 1 can see look normal.',
