@@ -60,7 +60,7 @@
   function days(house) {
     const f = farm.flock(house);
     if (!f) return [];
-    const key = `${house}|${JSON.stringify(f.logged)}|${f.deaths.at(-1)}|${f.feed.at(-1)}|${f.eggs && f.eggs.at(-1)}`;
+    const key = `${house}|${JSON.stringify(f.logged)}|${f.deaths.at(-1)}|${f.feed.at(-1)}|${f.water.at(-1)}|${f.eggs && f.eggs.at(-1)}`;
     if (cache.has(key)) return cache.get(key);
 
     const rnd = random(house);

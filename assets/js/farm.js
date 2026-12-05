@@ -103,14 +103,19 @@
       f.deaths[last] = mine.deaths;
       f.feed[last] = mine.feed;
       if (f.eggs) f.eggs[last] = mine.eggs;
-      f.logged = { by: mine.by, at: mine.at };
+      if (mine.water != null) {
+        f.water = [...f.water];
+        f.water[last] = mine.water;
+        f.waterLogged = true;
+      }
+      f.logged = { by: mine.by, at: mine.at, problems: mine.problems || [], note: mine.note || '' };
     }
     return f;
   }
 
   function save(house, entry) {
     const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-    const logs = { ...loadLogs(), [`${house}|${today()}`]: { ...entry, by: 'you', at: now } };
+    const logs = { ...loadLogs(), [`${house}|${today()}`]: { ...entry, by: entry.by || 'you', at: now } };
     try {
       localStorage.setItem(KEY, JSON.stringify(logs));
     } catch {
@@ -182,7 +187,7 @@
     const wOff = (100 * (w - w3)) / w3;
     const ws = wOff <= -LIM.waterAct ? 'act' : wOff <= -LIM.waterWatch ? 'watch' : 'ok';
     out.push({
-      key: 'water', label: 'Water today', source: 'sensor', series: f.water,
+      key: 'water', label: 'Water today', source: f.waterLogged ? 'log' : 'sensor', series: f.water,
       value: `${fmt(w)}\u00a0L`, status: ws,
       compare: Math.abs(wOff) < 5 ? 'same as usual' : `${pct(wOff)} vs usual`,
       says: ws === 'ok' ? '' : `Birds drank ${Math.abs(Math.round(wOff))}% less water than usual.`,
@@ -284,6 +289,6 @@
   window.CoopFarm = {
     flock, metrics, judge, worst, notLogged, totals, save, ageText, kindText, eggText, fmt,
     aliveSeries, guideFeed, guideLay, BAG_KG, CRATE,
-    settings, DEFAULTS, SETTINGS_KEY, LOG_KEY: KEY,
+    settings, DEFAULTS, SETTINGS_KEY, LOG_KEY: KEY, SET,
   };
 })();
