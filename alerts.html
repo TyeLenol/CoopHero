@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f4efe4" />
+    <title>Alerts | CoopHero</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,500..800&amp;family=Public+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/dashboard.css?v=0b2a27db" />
+    <link rel="stylesheet" href="assets/css/houses.css?v=3b980b0a" />
+  </head>
+  <body class="houses-page" hidden>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <a class="brand" href="dashboard.html" aria-label="CoopHero overview">
+        <span class="brand-mark" aria-hidden="true">CH</span>
+        <span class="brand-text">CoopHero</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main">
+        <a href="dashboard.html">Overview</a>
+        <a href="live.html">Live</a>
+        <a href="houses.html">Houses</a>
+        <a title="Coming soon" aria-disabled="true">Reports</a>
+        <a title="Coming soon" aria-disabled="true">Settings</a>
+      </nav>
+
+      <div class="account">
+        <button
+          id="account-button"
+          class="avatar"
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="account-menu"
+          aria-label="Account"
+        ></button>
+        <div id="account-menu" class="menu" role="menu" aria-labelledby="account-button" hidden>
+          <button type="button" class="menu-item" role="menuitem" data-action="settings">
+            Account settings
+          </button>
+          <div class="menu-divider" role="separator"></div>
+          <button type="button" class="menu-item danger" role="menuitem" data-action="sign-out">
+            Sign out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <div class="h-head">
+        <div class="h-title">
+          <h1>Alerts</h1>
+          <span id="alert-total" class="h-count"></span>
+        </div>
+      </div>
+      <div id="alert-filter" class="a-filter" role="group" aria-label="Show alerts for"></div>
+
+      <section class="a-sec" aria-labelledby="new-title">
+        <h2 id="new-title">New <span id="new-count"></span></h2>
+        <ul id="new-list" class="a-list"></ul>
+        <p id="new-empty" class="a-empty" hidden>No new alerts. Every house looks normal.</p>
+      </section>
+
+      <section class="a-sec" aria-labelledby="fixed-title">
+        <h2 id="fixed-title">Fixed <span id="fixed-count"></span></h2>
+        <ul id="fixed-list" class="a-list"></ul>
+        <p id="fixed-empty" class="a-empty" hidden>Nothing fixed yet.</p>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+    <script src="assets/js/config.js?v=4a66e778"></script>
+    <script src="assets/js/auth.js?v=718274a6"></script>
+    <script src="assets/js/shell.js?v=0abdc34c"></script>
+    <script src="assets/js/demo-data.js?v=d4e88316"></script>
+    <script src="assets/js/cameras.js?v=1207667a"></script>
+    <script src="assets/js/farm.js?v=99325159"></script>
+    <script src="assets/js/alerts-store.js?v=27302dcd"></script>
+    <script src="assets/js/houses.js?v=c5590972"></script>
+    <script src="assets/js/alerts.js?v=6457535c"></script>
+  </body>
+</html>

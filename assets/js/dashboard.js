@@ -1,47 +1,49 @@
-// Overview: key numbers, what needs attention, one camera, every house at a
-// glance and two charts (temperature, feeding). Sample data in demo mode.
+// Overview: the farm's numbers for today, what needs attention, one camera,
+// every house at a glance and two charts (temperature, feeding). Numbers and
+// what counts as normal come from farm.js; alerts from alerts-store.js, so
+// Overview, Houses and Alerts always agree.
 (function () {
   const { $, el, ok, toast } = window.CoopShell;
   const cams = window.CoopCams;
+  const farm = window.CoopFarm;
+  const store = window.CoopAlerts;
   const data = cams.data;
   const ov = data.overview;
   if (!ok) return;
 
-  const fmt = (n) => n.toLocaleString('en-GB');
-  const letter = (house) => house.replace('House ', '');
+  const fmt = farm.fmt;
+  const letter = (house) => house.replace(/^House\s+/, '');
   const hh = (h) => String(h).padStart(2, '0') + ':00';
-  const sum = (arr) => arr.reduce((a, b) => a + b, 0);
+  const last = (arr) => arr[arr.length - 1];
+  const span = (cls, text) => el('span', cls, text);
   const minutes = (t) => {
     const [h, m] = t.split(':').map(Number);
     return h * 60 + m;
   };
-  const span = (cls, text) => el('span', cls, text);
 
-  // ---------- House status: act | watch | off | ok ----------
-  const offlineIn = (house) => cams.camerasIn(house).filter((c) => c.offline);
+  // ---------- Status: act | nodata | watch | ok (same rule as Houses) ----------
+  const ORDER = { act: 0, nodata: 1, watch: 2, ok: 3, missing: 3 };
+  const TAG = { act: 'Act now', nodata: 'No data', watch: 'Watch', ok: 'Normal' };
+  const TAG_CLASS = { act: 'act', nodata: 'off', watch: 'watch', ok: 'ok' };
   function statusOf(house) {
-    const s = cams.houseStatus(house);
-    if (s === 'alert') return 'act';
-    if (s === 'watch') return 'watch';
-    if (offlineIn(house).length) return 'off';
-    return 'ok';
+    const kinds = store.openIn(house).map((a) => a.kind);
+    const fromAlerts = ['act', 'nodata', 'watch'].find((k) => kinds.includes(k)) || 'ok';
+    const fromNumbers = farm.worst(house);
+    return ORDER[fromNumbers] < ORDER[fromAlerts] ? fromNumbers : fromAlerts;
   }
-  const ORDER = { act: 0, watch: 1, off: 2, ok: 3 };
-  const TAG = { act: 'Act now', watch: 'Watch', off: 'Offline', ok: 'Normal' };
   function tag(status, text) {
-    const t = span('tag t-' + status);
+    const t = span('tag t-' + TAG_CLASS[status]);
     const mark = el('i');
     mark.setAttribute('aria-hidden', 'true');
     t.append(mark, span('tag-text', text || TAG[status]));
     return t;
   }
-
-  // Problems still open, worst first. Resolving one moves it to "Dealt with today".
-  const open = cams.houses
-    .filter((h) => statusOf(h) !== 'ok')
-    .sort((a, b) => ORDER[statusOf(a)] - ORDER[statusOf(b)]);
-  const checking = new Set();
-  const done = [...ov.resolved];
+  const tone = (s) => (s === 'act' ? 'bad' : s === 'watch' ? 'warn' : '');
+  const isOff = (s) => s === 'act' || s === 'watch';
+  const worstOf = (list) => list.reduce((w, s) => (ORDER[s] < ORDER[w] ? s : w), 'ok');
+  // [house, metric] for every house that has this metric today.
+  const metricsOf = (key) => cams.houses.map((h) => [h, farm.metrics(h)?.get(key)]).filter(([, m]) => m);
+  const joinNodes = (nodes, sep = ' · ') => nodes.flatMap((n, i) => (i ? [sep, n] : [n]));
 
   // ---------- Page head ----------
   function head() {
@@ -49,35 +51,39 @@
     const part = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
     $('greeting').textContent = `Good ${part}.`;
 
-    const info = data.houseInfo[cams.houses[0]];
+    const t = farm.totals(cams.houses);
     const date = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-    $('kicker').textContent = `${date} · Flock day ${info.day} of ${info.days} · ${cams.houses.length} houses`;
+    $('kicker').textContent = `${date} · ${cams.houses.length} houses · ${fmt(t.alive)} birds`;
 
     const online = data.cameras.filter((c) => !c.offline).length;
     $('updated').textContent = `Updated ${ov.updated} · ${online} of ${data.cameras.length} cameras online`;
 
     const summary = $('summary');
     summary.textContent = '';
-    const act = open.filter((h) => statusOf(h) === 'act');
-    const watch = open.filter((h) => statusOf(h) === 'watch');
-    const off = open.filter((h) => statusOf(h) === 'off');
-    if (!open.length) {
+    const by = (s) => cams.houses.filter((h) => statusOf(h) === s);
+    const act = by('act');
+    const nodata = by('nodata');
+    const watch = by('watch');
+    if (!act.length && !nodata.length && !watch.length) {
       summary.append(el('b', '', 'All houses look normal.'), ' Nothing needs you right now.');
       return;
     }
-    const lead = act[0] || watch[0] || off[0];
-    const leadText = act.includes(lead) ? `${lead} needs a look.` : watch.includes(lead) ? `Keep an eye on ${lead}.` : `A camera in ${lead} is offline.`;
+    const list = (hs) => (hs.length > 1 ? `${hs.slice(0, -1).join(', ')} and ${last(hs)}` : hs[0]);
+    let lead;
+    if (act.length) lead = `${list(act)} ${act.length > 1 ? 'need' : 'needs'} a look.`;
+    else if (watch.length) lead = `Keep an eye on ${list(watch)}.`;
+    else lead = `A camera in ${list(nodata)} is offline.`;
     const rest = [];
-    watch.filter((h) => h !== lead).forEach((h) => rest.push(`${h} has something to watch`));
-    off.filter((h) => h !== lead).forEach((h) => rest.push(`one camera in ${h} is offline`));
+    if (act.length && watch.length) rest.push(`${list(watch)} ${watch.length > 1 ? 'have' : 'has'} something to watch`);
+    if (nodata.length && (act.length || watch.length)) rest.push(`a camera in ${list(nodata)} is offline`);
     const restText = rest.length ? ` ${rest.join(' and ').replace(/^./, (c) => c.toUpperCase())}.` : ' Everything else is close to normal.';
-    summary.append(el('b', '', leadText), restText);
+    summary.append(el('b', '', lead), restText);
   }
 
   // ---------- Small SVG helpers ----------
   const NS = 'http://www.w3.org/2000/svg';
-  function svgAdd(parent, tag, attrs, text) {
-    const node = document.createElementNS(NS, tag);
+  function svgAdd(parent, name, attrs, text) {
+    const node = document.createElementNS(NS, name);
     Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
     if (text != null) node.textContent = text;
     parent.append(node);
@@ -91,157 +97,194 @@
     svg.setAttribute('height', height);
     return w;
   }
-  const label = (svg, x, y, text, anchor = 'start') =>
-    svgAdd(svg, 'text', { x, y, class: 'axis', 'text-anchor': anchor }, text);
+  const label = (svg, x, y, text, anchor = 'start') => svgAdd(svg, 'text', { x, y, class: 'axis', 'text-anchor': anchor }, text);
 
-  // ---------- Sparklines inside the KPI tiles ----------
-  function spark(svg, values, { min, max, color = '#1d211c', bars = false, band = null } = {}) {
+  // ---------- Sparklines inside the number tiles ----------
+  function spark(svg, values, { min, max, color = '#1d211c', bars = false, line = null } = {}) {
     const h = 30;
     const w = canvas(svg, h);
-    const lo = min ?? Math.min(...values) * 0.97;
-    const hi = max ?? Math.max(...values) * 1.03;
+    const known = values.filter((v) => v != null);
+    const lo = min ?? Math.min(...known) * 0.99;
+    const hi = max ?? Math.max(...known) * 1.01;
     const y = (v) => 2 + (h - 4) * (1 - (v - lo) / (hi - lo));
-    if (band) svgAdd(svg, 'rect', { x: 0, y: y(band[1]), width: w, height: y(band[0]) - y(band[1]), fill: '#e5ede2' });
+    if (line != null) svgAdd(svg, 'line', { x1: 0, x2: w, y1: y(line), y2: y(line), stroke: '#cfc5b0', 'stroke-dasharray': '3 2' });
     if (bars) {
       const bw = w / values.length;
       values.forEach((v, i) => {
-        const top = h - 2 - (h - 4) * (v / hi);
+        if (v == null) return;
+        const top = Math.min(h - 3, y(v));
         svgAdd(svg, 'rect', { x: i * bw + 2, y: top, width: Math.max(1, bw - 4), height: h - 2 - top, fill: i === values.length - 1 ? color : '#cfc5b0' });
       });
       return;
     }
     const x = (i) => 4 + (w - 8) * (i / (values.length - 1));
-    svgAdd(svg, 'path', { d: values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' '), fill: 'none', stroke: color, 'stroke-width': 1.6 });
-    const last = values.length - 1;
-    svgAdd(svg, 'circle', { cx: x(last), cy: y(values[last]), r: 3, fill: color });
+    const pts = values.map((v, i) => [i, v]).filter(([, v]) => v != null);
+    svgAdd(svg, 'path', { d: pts.map(([i, v], n) => `${n ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' '), fill: 'none', stroke: color, 'stroke-width': 1.6 });
+    const [li, lv] = last(pts);
+    svgAdd(svg, 'circle', { cx: x(li), cy: y(lv), r: 3, fill: color });
   }
 
-  // ---------- KPI tiles ----------
+  // ---------- Number tiles ----------
   const sparks = [];
-  function kpi(id, { name, source, value, unit, detail, tone, draw }) {
+  function kpi(id, { name, source, value, unit, detail, status, draw }) {
     const tile = $(id);
     tile.textContent = '';
-    tile.className = 'kpi' + (tone ? ' ' + tone : '');
+    tile.hidden = false;
+    tile.className = 'kpi' + (status === 'act' ? ' bad' : status === 'watch' ? ' warn' : '');
     const top = el('p', 'kpi-label', name);
     if (source) top.append(el('em', '', source));
     const big = el('p', 'kpi-value', value);
     if (unit) big.append(el('small', '', unit));
     const sub = el('p', 'kpi-detail');
     sub.append(...detail);
-    const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('class', 'spark');
-    tile.append(top, big, sub, svg);
-    sparks.push(() => draw(svg));
+    tile.append(top, big, sub);
+    if (draw) {
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('class', 'spark');
+      tile.append(svg);
+      sparks.push(() => draw(svg));
+    }
+  }
+
+  // One 7-day series added up across houses (null where nothing is logged).
+  function farmSeries(key) {
+    const flocks = cams.houses.map((h) => farm.flock(h)).filter((f) => f && f[key]);
+    return flocks[0][key].map((_, i) => {
+      const vals = flocks.map((f) => f[key][i]);
+      return vals.every((v) => v == null) ? null : vals.reduce((t, v) => t + (v || 0), 0);
+    });
   }
 
   function kpis() {
     sparks.length = 0;
-    const alivePct = (ov.alive / ov.placed) * 100;
+    const t = farm.totals(cams.houses);
+    // A fresh node each time: a DOM node can only sit in one tile.
+    const missing = () => (t.notLogged.length ? [span('warn', `${t.notLogged.join(', ')} not logged`)] : []);
+
+    const lost = (100 * (t.placed - t.alive)) / t.placed;
+    const aliveSeries = cams.houses.map((h) => farm.aliveSeries(farm.flock(h))).reduce((a, b) => a.map((v, i) => v + b[i]));
     kpi('kpi-birds', {
       name: 'Birds alive',
-      source: 'camera',
-      value: fmt(ov.alive),
-      detail: [`of ${fmt(ov.placed)} placed · `, span('good', alivePct.toFixed(1) + '%')],
-      draw: (svg) => spark(svg, ov.aliveTrend),
+      source: 'log',
+      value: fmt(t.alive),
+      detail: [`of ${fmt(t.placed)} placed · ${lost.toFixed(1)}% lost`],
+      draw: (svg) => spark(svg, aliveSeries),
     });
 
-    const week = sum(ov.deaths7);
-    const weekPct = (week / ov.placed) * 100;
+    const deaths = metricsOf('deaths');
+    const deathSt = worstOf(deaths.map(([, m]) => m.status));
+    const deathOff = deaths.filter(([, m]) => isOff(m.status)).map(([h, m]) => span(tone(m.status), `${m.value} in ${h}`));
     kpi('kpi-deaths', {
       name: 'Deaths today',
-      source: 'camera',
-      value: String(ov.deathsToday),
-      detail: [`7 days: ${week} · `, span(weekPct < ov.deathLimit ? 'good' : 'bad', weekPct.toFixed(1) + '%'), ` (limit ${ov.deathLimit}%)`],
-      draw: (svg) => spark(svg, ov.deaths7, { bars: true, min: 0, max: Math.max(...ov.deaths7) + 1 }),
+      source: 'log',
+      value: fmt(t.deaths),
+      status: deathSt,
+      detail: deathOff.length || t.notLogged.length ? joinNodes([...deathOff, ...missing()]) : ['Normal for these flocks'],
+      draw: (svg) => spark(svg, farmSeries('deaths'), { bars: true, min: 0, color: deathSt === 'act' ? '#b23a1c' : '#1d211c' }),
     });
 
-    const now = ov.temp[ov.temp.length - 1];
-    const [tLo, tHi] = ov.target;
-    const over = now - tHi;
-    const under = tLo - now;
-    kpi('kpi-temp', {
-      name: 'Avg temperature',
+    const heat = metricsOf('heat');
+    const [hotHouse, hotM] = heat.reduce((a, b) => (last(farm.flock(b[0]).tMax) > last(farm.flock(a[0]).tMax) ? b : a));
+    const hotFlock = farm.flock(hotHouse);
+    const dailyMax = cams.houses.map((h) => farm.flock(h).tMax).reduce((a, b) => a.map((v, i) => Math.max(v, b[i])));
+    kpi('kpi-heat', {
+      name: 'Hottest today',
       source: 'sensor',
-      value: now.toFixed(1),
+      value: String(last(hotFlock.tMax)),
       unit: '°C',
-      tone: over > 0 || under > 0 ? 'warn' : '',
-      detail:
-        over > 0
-          ? [span('warn', `${over.toFixed(1)}° above`), ` target ${tLo}–${tHi}`]
-          : under > 0
-            ? [span('warn', `${under.toFixed(1)}° below`), ` target ${tLo}–${tHi}`]
-            : [`target ${tLo}–${tHi} · `, span('good', 'OK')],
-      draw: (svg) => spark(svg, ov.temp, { min: tLo - 1, max: Math.max(...ov.temp) + 1, color: '#8a5a00', band: ov.target }),
+      status: worstOf(heat.map(([, m]) => m.status)),
+      detail: [span(tone(hotM.status), hotHouse), ` · ${last(hotFlock.hot)} h over ${ov.hotLine} °C`],
+      draw: (svg) => spark(svg, dailyMax, { min: 26, max: 36, color: '#8a5a00', line: ov.hotLine }),
     });
 
+    const feed = metricsOf('feed');
+    const feedSt = worstOf(feed.map(([, m]) => m.status));
+    const feedOff = feed.filter(([, m]) => isOff(m.status)).map(([h, m]) => span(tone(m.status), `${h} low`));
     kpi('kpi-feed', {
-      name: 'Feeding rate',
-      source: 'camera',
-      value: String(ov.feedPct),
-      unit: '%',
-      tone: ov.feedPct < 85 ? 'warn' : '',
-      detail: [`of normal for ${hh(ov.hour)} · `, ov.feedPct < 85 ? span('warn', 'Low') : span('good', 'OK')],
-      draw: (svg) => spark(svg, ov.feed.map((v, i) => (v / ov.feedNormal[i]) * 100), { min: 60, max: 110, color: '#2d5a3d' }),
+      name: 'Feed today',
+      source: 'log',
+      value: String(Math.round(t.feed * 10) / 10),
+      unit: ' bags',
+      status: feedSt,
+      detail: feedOff.length || t.notLogged.length ? joinNodes([...feedOff, ...missing()]) : ['On the guide for their age'],
+      draw: (svg) => spark(svg, farmSeries('feed'), { bars: true, min: 0, color: '#2d5a3d' }),
     });
 
-    const water = sum(ov.water);
-    const lowWater = water < ov.waterExpected * 0.9;
+    const water = metricsOf('water');
+    const waterOff = water.filter(([, m]) => isOff(m.status)).map(([h, m]) => span(tone(m.status), `${h} ${m.compare.replace(' vs usual', '')}`));
     kpi('kpi-water', {
       name: 'Water today',
       source: 'sensor',
-      value: String(water),
-      unit: 'L',
-      tone: lowWater ? 'warn' : '',
-      detail: [`expected ${ov.waterExpected} by now · `, lowWater ? span('warn', 'Low') : span('good', 'OK')],
-      draw: (svg) => spark(svg, ov.water, { bars: true, min: 0, max: Math.max(...ov.water) * 1.15, color: '#2d5a3d' }),
+      value: fmt(t.water),
+      unit: ' L',
+      status: worstOf(water.map(([, m]) => m.status)),
+      detail: waterOff.length ? joinNodes(waterOff) : ['Same as usual'],
+      draw: (svg) => spark(svg, farmSeries('water'), { bars: true, min: 0, color: '#2d5a3d' }),
     });
 
-    const counts = { act: 0, watch: 0, off: 0 };
-    open.forEach((h) => counts[statusOf(h)]++);
+    if (t.layers) {
+      const eggs = metricsOf('eggs');
+      kpi('kpi-eggs', {
+        name: 'Eggs today',
+        source: 'log',
+        value: fmt(t.eggs),
+        status: worstOf(eggs.map(([, m]) => m.status)),
+        detail: [`${farm.eggText(t.eggs)} · ${eggs.map(([, m]) => m.compare.replace(/ \(guide.*\)/, '')).join(', ')}`],
+        draw: (svg) => spark(svg, farmSeries('eggs'), { color: '#2d5a3d' }),
+      });
+    } else {
+      $('kpi-eggs').hidden = true;
+    }
+
+    const open = store.open();
+    const counts = { act: 0, watch: 0, nodata: 0 };
+    open.forEach((a) => counts[a.kind]++);
     const parts = [];
     if (counts.act) parts.push(span('bad', `${counts.act} act now`));
     if (counts.watch) parts.push(`${counts.watch} watch`);
-    if (counts.off) parts.push(`${counts.off} offline`);
-    const detail = parts.length ? parts.flatMap((p, i) => (i ? [' · ', p] : [p])) : [span('good', 'None open')];
+    if (counts.nodata) parts.push(`${counts.nodata} no data`);
     kpi('kpi-alerts', {
       name: 'Open alerts',
       value: String(open.length),
-      tone: counts.act ? 'bad' : open.length ? 'warn' : '',
-      detail,
+      status: counts.act ? 'act' : open.length ? 'watch' : 'ok',
+      detail: parts.length ? joinNodes(parts) : [span('good', 'None open')],
       draw: (svg) => spark(svg, [...ov.alertsByHour.slice(0, -1), open.length], { min: 0, max: Math.max(...ov.alertsByHour, open.length) + 1, color: '#b23a1c' }),
     });
   }
 
-  // ---------- Needs attention ----------
+  // ---------- Needs attention: open alerts, worst first ----------
   const phone = window.matchMedia('(width <= 700px)');
+  const checking = new Set();
+  const sortedOpen = () => [...store.open()].sort((x, y) => ORDER[x.kind] - ORDER[y.kind]);
 
-  function evidence(house, status) {
-    const i = data.houseInfo[house];
-    if (status === 'off') {
-      const cam = offlineIn(house)[0];
-      const gap = minutes(ov.updated) - minutes(cam.offline);
+  function evidence(a) {
+    const cam = cams.find(a.camera);
+    if (!cam || cam.offline) {
       const box = el('div', 'ev ev-dead');
       const inner = el('p');
-      inner.append(el('b', '', `${Math.floor(gap / 60)} h ${gap % 60} m`), 'since last picture');
+      if (cam && cam.offline) {
+        const gap = minutes(ov.updated) - minutes(cam.offline);
+        inner.append(el('b', '', `${Math.floor(gap / 60)} h ${gap % 60} m`), 'since last picture');
+      } else {
+        inner.append('No picture');
+      }
       box.append(inner);
       return box;
     }
-    const bird = cams.birdsOf(i.camera).find((b) => b.id === i.bird);
-    const btn = el('button', 'ev ' + status);
+    const bird = cams.birdsOf(a.camera).find((b) => b.id === a.bird);
+    const btn = el('button', 'ev ' + a.kind);
     btn.type = 'button';
-    const cam = cams.find(i.camera);
-    btn.setAttribute('aria-label', `Show ${house} ${cam.name} with the bird marked`);
+    btn.setAttribute('aria-label', `Show ${cam.house} ${cam.name}${bird ? ' with the bird marked' : ''}`);
     if (bird) {
       // Centre the snapshot on the flagged bird.
       btn.style.backgroundPosition = `${bird.x + bird.w / 2}% ${bird.y + bird.h / 2}%`;
-      const mark = el('span', 'ev-box');
-      btn.append(mark, el('span', 'ev-label', `#${String(bird.id).padStart(2, '0')} · ${bird.label}`));
+      btn.append(span('ev-box'), span('ev-label', `#${String(bird.id).padStart(2, '0')} · ${bird.label}`));
     }
-    btn.append(el('span', 'ev-cap', `${cam.name} · ${ov.updated}`));
+    btn.append(span('ev-cap', `${cam.name} · ${ov.updated}`));
     btn.addEventListener('click', () => {
-      picker.set(i.camera);
-      showCamera(i.camera, i.bird);
+      picker.set(a.camera);
+      showCamera(a.camera, a.bird);
       $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     return btn;
@@ -250,75 +293,72 @@
   function problems() {
     const list = $('problems');
     list.textContent = '';
-    if (!open.length) {
-      list.append(el('p', 'all-clear', 'Nothing needs you right now. Every house looks normal.'));
-    }
-    open.forEach((house, index) => {
-      const status = statusOf(house);
-      const i = data.houseInfo[house];
-      const card = el('article', 'prob ' + status);
+    const open = sortedOpen();
+    if (!open.length) list.append(el('p', 'all-clear', 'Nothing needs you right now. Every house looks normal.'));
+
+    open.forEach((a, index) => {
+      const card = el('article', 'prob ' + TAG_CLASS[a.kind]);
       const body = el('div', 'prob-body');
-
+      const house = store.houseOf(a);
       const meta = el('p', 'prob-meta');
-      meta.append(tag(status, status === 'off' ? 'Camera offline' : null), span('where', `${house} · ${i.spot} · since ${i.since}`));
-      const title = el('h3', '', status === 'off' ? i.note : i.headline);
-
+      meta.append(tag(a.kind, a.kind === 'nodata' ? 'Camera offline' : null), span('where', `${a.where} · since ${a.started}`));
+      const title = el('h3');
+      const link = el('a', '', a.headline);
+      link.href = `alert.html?id=${encodeURIComponent(a.id)}`;
+      title.append(link);
       body.append(meta, title);
-      if (i.steps && i.steps.length) {
+
+      if (a.steps && a.steps.length) {
         const steps = el('details', 'todo');
         steps.open = index === 0 || !phone.matches;
-        steps.append(el('summary', '', `What to do · ${i.steps.length} steps`));
+        steps.append(el('summary', '', `What to do · ${a.steps.length} ${a.steps.length === 1 ? 'step' : 'steps'}`));
         const ol = el('ol', 'steps');
-        i.steps.forEach((s) => ol.append(el('li', '', s)));
+        a.steps.forEach((s) => ol.append(el('li', '', s)));
         steps.append(ol);
         body.append(steps);
       }
 
       const acts = el('div', 'prob-acts');
-      const mine = checking.has(house);
-      const check = el('button', 'btn' + (status === 'act' && !mine ? ' btn-primary' : ''), mine ? 'You’re checking' : 'I’m checking');
+      const mine = checking.has(a.id);
+      const check = el('button', 'btn' + (a.kind === 'act' && !mine ? ' btn-primary' : ''), mine ? 'You’re checking' : 'I’m checking');
       check.type = 'button';
       check.setAttribute('aria-pressed', String(mine));
       check.addEventListener('click', () => {
-        if (checking.has(house)) checking.delete(house);
-        else checking.add(house);
+        if (checking.has(a.id)) checking.delete(a.id);
+        else checking.add(a.id);
         problems();
       });
-      const resolved = el('button', 'btn', 'Resolved');
-      resolved.type = 'button';
-      resolved.addEventListener('click', () => resolve(house));
-      const link = el('a', 'text-link', `Open ${house}`);
-      link.href = `house.html?h=${encodeURIComponent(letter(house))}`;
-      acts.append(check, resolved, link);
+      const fixed = el('button', 'btn', 'Fixed');
+      fixed.type = 'button';
+      fixed.addEventListener('click', () => markFixed(a));
+      const open = el('a', 'text-link', `Open ${house}`);
+      open.href = `house.html?h=${encodeURIComponent(letter(house))}`;
+      acts.append(check, fixed, open);
       if (mine) acts.append(span('who', `You · ${cams.clock()}`));
-      else if (status === 'act') acts.append(span('who', 'Nobody checking yet'));
+      else if (a.kind === 'act') acts.append(span('who', 'Nobody checking yet'));
       body.append(acts);
 
-      card.append(body, evidence(house, status));
+      card.append(body, evidence(a));
       list.append(card);
     });
 
     const doneList = $('done');
     doneList.textContent = '';
-    done.forEach((d) => {
+    store.fixed().forEach((a) => {
+      const info = store.fixedInfo(a);
       const li = el('li');
-      li.append(el('i'), document.createTextNode(`Dealt with today: ${d.text} (${d.time})`));
+      const link = el('a', '', `${a.title}, ${a.where}`);
+      link.href = `alert.html?id=${encodeURIComponent(a.id)}`;
+      li.append(el('i'), 'Fixed today: ', link, ` (${info.by}, ${info.at})`);
       doneList.append(li);
     });
   }
 
-  function resolve(house) {
-    const at = open.indexOf(house);
-    if (at < 0) return;
-    open.splice(at, 1);
-    checking.delete(house);
-    done.unshift({ text: `${house}, ${data.houseInfo[house].spot}`, time: cams.clock() });
-    head();
-    kpis();
-    drawSparks();
-    problems();
-    glance();
-    toast(window.CoopShell.demo ? 'Marked as resolved. This is sample data, so nothing was saved.' : 'Marked as resolved.');
+  function markFixed(a) {
+    store.fix(a.id);
+    checking.delete(a.id);
+    renderAll();
+    toast(window.CoopShell.demo ? 'Marked as fixed. Sample data: this is only kept in this browser.' : 'Marked as fixed.');
   }
 
   // ---------- Camera ----------
@@ -335,35 +375,51 @@
     cams.drawBirds($('boxes'), camId, { focusBird });
   }
 
-  const firstCam = open.map((h) => data.houseInfo[h].camera).find(Boolean);
+  const firstAlert = sortedOpen().find((a) => cams.find(a.camera) && !cams.find(a.camera).offline);
   const picker = cams.picker({
     houseEl: $('house-switch'),
     cameraEl: $('cam-switch'),
-    current: cams.initialCamera(firstCam),
+    current: cams.initialCamera(firstAlert && firstAlert.camera),
     onChange: (camId) => showCamera(camId),
   });
 
   // ---------- Houses at a glance ----------
-  const feedTone = (pct) => (pct < 85 ? 'bad' : pct < 90 ? 'warn' : '');
-  function feedCell(pct) {
+  // "Not logged" on wide screens, a dash on phones (screen readers hear both ways).
+  function missingCell(cls) {
+    const td = el('td', cls);
+    td.append(span('wide-only', 'Not logged'), span('narrow-only', '–'));
+    td.title = 'Not logged yet';
+    return td;
+  }
+
+  function cell(m) {
+    if (!m) return el('td', 'n', '–');
+    if (m.status === 'missing') return missingCell('n missing');
+    return el('td', 'n ' + tone(m.status), m.value);
+  }
+
+  function feedCell(house, m) {
     const td = el('td', 'feed');
+    const f = farm.flock(house);
+    const bags = last(f.feed);
+    if (bags == null) return missingCell('feed missing');
+    const g = (bags * farm.BAG_KG * 1000) / last(farm.aliveSeries(f));
+    const pct = Math.round((100 * g) / farm.guideFeed(f));
+    td.append(span('pct ' + tone(m.status), `${bags}`));
     const bar = span('bar');
     bar.setAttribute('aria-hidden', 'true');
-    const fill = el('i', feedTone(pct));
-    fill.style.width = Math.min(100, pct * 0.7) + '%'; // normal (100%) sits at 70% of the bar
+    const fill = el('i', tone(m.status));
+    fill.style.width = Math.min(100, pct * 0.7) + '%'; // the guide (100%) sits at 70% of the bar
     bar.append(fill);
-    td.append(span('pct ' + feedTone(pct), pct + '%'), bar);
+    td.append(bar, span('vs ' + tone(m.status), `${pct}%`));
     return td;
   }
 
   function glance() {
     const body = $('glance-body');
     body.textContent = '';
-    const hottest = Math.max(...cams.houses.map((h) => ov.houses[h].temp));
     cams.houses.forEach((house) => {
-      const row = ov.houses[house];
-      const i = data.houseInfo[house];
-      const status = open.includes(house) ? statusOf(house) : 'ok';
+      const m = farm.metrics(house);
       const tr = el('tr');
       const name = el('th', 'house');
       name.scope = 'row';
@@ -372,17 +428,17 @@
       link.setAttribute('aria-label', house);
       name.append(link);
       const st = el('td');
-      st.append(tag(status));
-      const temp = el('td', 'n' + (row.temp > ov.target[1] + 2 ? ' hot' : ''), row.temp.toFixed(1) + '°');
-      if (row.temp === hottest && row.temp > ov.target[1] + 2) temp.append(span('hot-word', ' hot'));
+      st.append(tag(statusOf(house)));
+      const kind = el('td', 'kind', `${farm.kindText(m.flock)}, ${farm.ageText(m.flock)}`);
       const camsHere = cams.camerasIn(house);
-      const off = offlineIn(house);
+      const off = camsHere.filter((c) => c.offline);
       const camCell = el('td', off.length ? 'cam-off' : '', `${camsHere.length - off.length}/${camsHere.length}`);
       if (off.length) camCell.append(span('since', ` since ${off[0].offline}`));
-      tr.append(name, st, el('td', 'n', fmt(i.birds)), el('td', 'n', String(row.deaths)), temp, feedCell(row.feed), el('td', 'n', row.water + ' L'), camCell);
+      tr.append(name, st, kind, el('td', 'n', m.get('birds').value), cell(m.get('deaths')), cell(m.get('heat')), feedCell(house, m.get('feed')), cell(m.get('water')), camCell);
       body.append(tr);
     });
 
+    const t = farm.totals(cams.houses);
     const foot = $('glance-foot');
     foot.textContent = '';
     const total = el('tr');
@@ -392,11 +448,12 @@
     total.append(
       allCell,
       el('td'),
-      el('td', 'n', fmt(ov.alive)),
-      el('td', 'n', String(ov.deathsToday)),
-      el('td', 'n', ov.temp[ov.temp.length - 1].toFixed(1) + '°'),
-      el('td', 'feed', ov.feedPct + '%'),
-      el('td', 'n', sum(ov.water) + ' L'),
+      el('td'),
+      el('td', 'n', fmt(t.alive)),
+      el('td', 'n', fmt(t.deaths)),
+      el('td', 'n', `${Math.max(...cams.houses.map((h) => last(farm.flock(h).tMax)))}\u00a0°C`),
+      el('td', 'feed', `${Math.round(t.feed * 10) / 10} bags`),
+      el('td', 'n', `${fmt(t.water)}\u00a0L`),
       el('td', '', `${online}/${data.cameras.length}`),
     );
     foot.append(total);
@@ -410,27 +467,29 @@
     const h = chartHeight();
     const w = canvas(svg, h);
     const pad = { l: 34, r: 14, t: 10, b: 24 };
-    const lo = 20;
-    const hi = 31;
+    const lo = 24;
+    const hi = 36;
     const x = (i) => pad.l + (w - pad.l - pad.r) * (i / 23);
     const y = (v) => pad.t + (h - pad.t - pad.b) * (1 - (v - lo) / (hi - lo));
-    const [tLo, tHi] = ov.target;
 
-    svgAdd(svg, 'rect', { x: pad.l, y: y(tHi), width: w - pad.l - pad.r, height: y(tLo) - y(tHi), fill: '#e5ede2' });
-    [22, 26, 30].forEach((t) => {
-      svgAdd(svg, 'line', { x1: pad.l, x2: w - pad.r, y1: y(t), y2: y(t), stroke: '#e2dccd' });
+    // Above the line is too hot: shade it so the eye goes there.
+    svgAdd(svg, 'rect', { x: pad.l, y: pad.t, width: w - pad.l - pad.r, height: y(ov.hotLine) - pad.t, fill: '#f6e3dc' });
+    [26, 30, 34].forEach((t) => {
+      const hot = t === ov.hotLine;
+      svgAdd(svg, 'line', { x1: pad.l, x2: w - pad.r, y1: y(t), y2: y(t), stroke: hot ? '#b23a1c' : '#e2dccd', 'stroke-dasharray': hot ? '4 3' : 'none' });
       label(svg, 0, y(t) + 4, t + '°');
     });
     [0, 6, 12, 18, 23].forEach((i) => label(svg, x(i), h - 6, hh(i), i === 0 ? 'start' : i === 23 ? 'end' : 'middle'));
 
     const path = (vals) => vals.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
-    svgAdd(svg, 'path', { d: path(ov.tempHottest), fill: 'none', stroke: '#b23a1c', 'stroke-width': 1.5 });
-    svgAdd(svg, 'path', { d: path(ov.temp), fill: 'none', stroke: '#1d211c', 'stroke-width': 2.4 });
-    const last = ov.temp.length - 1;
-    svgAdd(svg, 'circle', { cx: x(last), cy: y(ov.tempHottest[last]), r: 3.5, fill: '#b23a1c' });
-    svgAdd(svg, 'circle', { cx: x(last), cy: y(ov.temp[last]), r: 4.5, fill: '#1d211c' });
-    svgAdd(svg, 'line', { x1: x(last), x2: x(last), y1: pad.t, y2: h - pad.b, stroke: '#1d211c', 'stroke-dasharray': '2 3' });
-    svgAdd(svg, 'text', { x: x(last) + 7, y: y(ov.temp[last]) + 16, class: 'axis strong' }, `now ${ov.temp[last].toFixed(1)}°`);
+    svgAdd(svg, 'path', { d: path(ov.tempHottest), fill: 'none', stroke: '#b23a1c', 'stroke-width': 1.6 });
+    svgAdd(svg, 'path', { d: path(ov.tempAvg), fill: 'none', stroke: '#1d211c', 'stroke-width': 2.4 });
+    const n = ov.tempAvg.length - 1;
+    svgAdd(svg, 'circle', { cx: x(n), cy: y(ov.tempHottest[n]), r: 3.5, fill: '#b23a1c' });
+    svgAdd(svg, 'circle', { cx: x(n), cy: y(ov.tempAvg[n]), r: 4.5, fill: '#1d211c' });
+    svgAdd(svg, 'line', { x1: x(n), x2: x(n), y1: pad.t, y2: h - pad.b, stroke: '#1d211c', 'stroke-dasharray': '2 3' });
+    svgAdd(svg, 'text', { x: x(n) + 7, y: y(ov.tempHottest[n]) + 4, class: 'axis strong hot' }, `${ov.hottest} ${ov.tempHottest[n].toFixed(1)}°`);
+    svgAdd(svg, 'text', { x: x(n) + 7, y: y(ov.tempAvg[n]) + 16, class: 'axis strong' }, `average ${ov.tempAvg[n].toFixed(1)}°`);
   }
 
   function feedChart() {
@@ -464,35 +523,36 @@
   }
 
   function chartWords() {
-    const now = ov.temp[ov.temp.length - 1];
-    const [, tHi] = ov.target;
+    const n = ov.tempAvg.length - 1;
     const t = $('temp-read');
     t.textContent = '';
-    const coolest = Math.min(...ov.temp);
-    const turn = ov.temp.indexOf(coolest);
-    if (now > tHi) bullet(t, [el('b', 'warn', `Now ${now.toFixed(1)} °C`), `, ${(now - tHi).toFixed(1)}° above target, and rising since ${hh(turn)}.`]);
-    else bullet(t, [el('b', 'good', `Now ${now.toFixed(1)} °C`), ', inside the target band.']);
-    const hot = ov.tempHottest[ov.tempHottest.length - 1];
-    bullet(t, [el('b', 'bad', `${ov.hottest} is ${hot.toFixed(1)} °C`), ', the hottest. Open curtains or turn on fans there first.']);
+    const avgNow = ov.tempAvg[n];
+    const firstHot = ov.tempHottest.findIndex((v) => v > ov.hotLine);
+    bullet(t, [el('b', avgNow > ov.hotLine ? 'warn' : 'good', `Average ${avgNow.toFixed(1)} °C`), avgNow > ov.hotLine ? `, above ${ov.hotLine} °C and still rising.` : `, under ${ov.hotLine} °C.`]);
+    if (firstHot >= 0) {
+      bullet(t, [el('b', 'bad', `${ov.hottest} is ${ov.tempHottest[n].toFixed(1)} °C`), `, over ${ov.hotLine} °C since ${hh(firstHot)}. Open curtains or turn on fans there first.`]);
+    }
     bullet(t, ['Afternoon heat (14:00–17:00) is when losses usually rise. Check again after lunch.']);
     $('hottest-name').textContent = `${ov.hottest} (hottest)`;
-    $('target-name').textContent = `Target ${ov.target[0]}–${ov.target[1]} °C for day ${data.houseInfo[cams.houses[0]].day}`;
+    $('hot-name').textContent = `Too hot: above ${ov.hotLine} °C`;
 
     const f = $('feed-read');
     f.textContent = '';
-    bullet(f, [el('b', ov.feedPct >= 90 ? 'good' : 'warn', `Feeding is ${ov.feedPct}% of normal`), ov.feedPct >= 90 ? ' this morning. That’s fine.' : ' this morning. Check feeders and heat.']);
-    // Only the last few hours matter for "right now".
+    const nowPct = Math.round((100 * ov.feed[ov.hour]) / ov.feedNormal[ov.hour]);
+    bullet(f, [el('b', nowPct >= 90 ? 'good' : 'warn', `${nowPct}% of normal this hour.`), nowPct >= 90 ? ' That’s fine.' : ' A little low.']);
     const under = ov.feed
       .map((v, i) => [i, v / ov.feedNormal[i]])
       .slice(-3)
       .filter(([, r]) => r < 0.92)
       .map(([i]) => hh(i));
     if (under.length) {
-      const which = under.length > 1 ? `${under.slice(0, -1).join(', ')} and ${under.at(-1)} bars are` : `${under[0]} bar is`;
+      const which = under.length > 1 ? `${under.slice(0, -1).join(', ')} and ${last(under)} bars are` : `${under[0]} bar is`;
       bullet(f, [`The ${which} a little under the line. Heat often makes birds eat less, so watch this if it stays hot.`]);
     }
-    const lowest = cams.houses.reduce((a, b) => (ov.houses[a].feed <= ov.houses[b].feed ? a : b));
-    bullet(f, [`${lowest} is lowest at ${ov.houses[lowest].feed}%. Its birds are the ones to check.`]);
+    metricsOf('feed')
+      .filter(([, m]) => isOff(m.status))
+      .forEach(([h, m]) => bullet(f, [el('b', tone(m.status), `${h}:`), ` ${m.says}`]));
+    farm.totals(cams.houses).notLogged.forEach((h) => bullet(f, [`${h} hasn’t logged today’s feed yet.`]));
   }
 
   function drawSparks() {
@@ -505,13 +565,17 @@
   }
 
   // ---------- Start ----------
-  head();
-  kpis();
-  problems();
-  glance();
+  function renderAll() {
+    head();
+    kpis();
+    drawSparks();
+    problems();
+    glance();
+  }
+
+  renderAll();
   chartWords();
-  const top = open.length ? data.houseInfo[open[0]] : null;
-  showCamera(picker.get(), top && top.camera === picker.get() ? top.bird : null);
+  showCamera(picker.get(), firstAlert && firstAlert.camera === picker.get() ? firstAlert.bird : null);
 
   window.CoopShell.ready.then(() => requestAnimationFrame(drawCharts));
   let resizeTimer;

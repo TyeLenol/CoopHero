@@ -472,7 +472,7 @@ p {
 /* ---------- Overview: key numbers ---------- */
 .kpis {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 12px;
   margin-bottom: 16px;
 }
@@ -588,6 +588,23 @@ p {
   margin: 6px 0 8px;
   font-size: 19px;
   line-height: 1.15;
+}
+
+.prob h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.prob h3 a:hover {
+  text-decoration: underline;
+}
+
+.prob.off {
+  border-top-color: var(--ink);
+}
+
+.done-list a {
+  color: var(--ink-soft);
 }
 
 .todo {
@@ -956,6 +973,44 @@ p {
   background: var(--box-alert);
 }
 
+/* Camera offline: hollow ring. */
+.pip.off {
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: transparent;
+}
+
+/* A camera that stopped sending pictures. */
+.cam-offline {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  gap: 4px;
+  padding: 12px;
+  background: var(--paper-deep);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-align: center;
+}
+
+.cam-offline strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-stretch: 80%;
+}
+
+.stage.mini .cam-offline {
+  font-size: 10px;
+}
+
+.stage.mini .cam-offline strong {
+  font-size: 15px;
+}
+
 /* ---------- Overview: houses at a glance ---------- */
 .ov-main + .panel {
   margin-bottom: 16px;
@@ -1024,6 +1079,39 @@ p {
 
 .hot-word {
   font-size: 12px;
+}
+
+.narrow-only {
+  display: none;
+}
+
+.glance .kind {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+
+.glance .missing,
+.glance td.missing {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.glance .vs {
+  margin-left: 6px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.glance td.bad,
+.glance .vs.bad {
+  color: var(--barn);
+  font-weight: 700;
+}
+
+.glance td.warn,
+.glance .vs.warn {
+  color: var(--amber);
+  font-weight: 700;
 }
 
 .glance .cam-off {
@@ -1102,6 +1190,10 @@ p {
   font-size: 11px;
 }
 
+.chart .axis.hot {
+  fill: var(--barn);
+}
+
 .chart-key {
   display: flex;
   flex-wrap: wrap;
@@ -1136,6 +1228,11 @@ p {
   height: 8px;
   background: var(--band);
   outline: 1px solid var(--rule);
+}
+
+.key-band.hot {
+  background: #f6e3dc;
+  outline-color: var(--barn);
 }
 
 .key-box {
@@ -1393,12 +1490,6 @@ p {
 }
 
 /* ---------- Smaller screens ---------- */
-@media (width <= 1180px) {
-  .kpis {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (width <= 1000px) {
   .ov-main,
   .ov-charts,
@@ -1498,17 +1589,20 @@ p {
 
   /* Houses table fits a phone: status as a shape only, no bars. */
   .glance {
-    font-size: 13px;
+    font-size: 12.5px;
   }
 
   .glance thead th,
   .glance td,
   .glance tbody th,
   .glance tfoot th {
-    padding-right: 4px;
-    padding-left: 4px;
+    padding-right: 3px;
+    padding-left: 3px;
   }
 
+  .glance .wide-col,
+  .glance .kind,
+  .glance .vs,
   .glance .tag-text,
   .glance .bar,
   .glance .since,
@@ -1524,6 +1618,10 @@ p {
   .glance .tag i {
     width: 11px;
     height: 11px;
+  }
+
+  .narrow-only {
+    display: inline;
   }
 
   .pct {
