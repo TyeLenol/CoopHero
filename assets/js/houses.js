@@ -1,8 +1,10 @@
-// Houses pages: every house as a clickable card (houses.html), and one
-// house's problem, steps and today's facts (house.html?h=A).
+// Houses pages: every house's numbers for today side by side (houses.html),
+// and one house's scorecard, camera, problem, daily log and last 7 days
+// (house.html?h=A). Numbers and what is normal come from farm.js.
 (function () {
   const { $, el, ok, toast } = window.CoopShell;
   const cams = window.CoopCams;
+  const farm = window.CoopFarm;
   if (!ok) return;
 
   const data = cams.data;
@@ -17,24 +19,59 @@
   };
   const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const VIDEO = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="5" width="12" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m13.5 9 5-3v8l-5-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  // Where a number comes from: the attendant's log, a sensor, or the camera.
+  const SOURCE = {
+    log: ['Logged by hand', '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.5h9l3 3v12H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 8h6M7 11h6M7 14h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'],
+    sensor: ['From the house sensor', '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3a2 2 0 0 1 4 0v8.3a4 4 0 1 1-4 0z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 7v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'],
+    camera: ['From the cameras', VIDEO],
+  };
   const WORD = { act: 'Act now', watch: 'Watch', nodata: 'No data', ok: 'Healthy' };
   const ORDER = { act: 0, nodata: 1, watch: 2, ok: 3 };
+  const STEP = {
+    water: 'Check the drinkers and the water tank. Flush any blocked lines.',
+    heat: 'Open the curtains and check the fans. Give cool, clean water.',
+    deaths: 'Remove the dead birds and look at the others for signs of sickness. Call the vet if more die tomorrow.',
+    feed: 'Check the feeders are full and the feed isn’t wet or mouldy.',
+    eggs: 'Check feed, water and the hours of light.',
+    activity: 'Walk through the house and look at the birds.',
+  };
 
   const letter = (house) => house.replace(/^House\s+/, '');
   const live = (camId) => cams.camerasIn(cams.find(camId).house).filter((c) => !c.offline);
 
-  // A house's status is its worst New alert: act now, then a dead camera,
-  // then something to watch. No New alerts means healthy.
+  // A house's status is the worst of its New alerts (act now, a dead camera,
+  // something to watch) and its numbers for today (farm.js).
   function statusOf(house) {
     const kinds = window.CoopAlerts.openIn(house).map((a) => a.kind);
-    return ['act', 'nodata', 'watch'].find((k) => kinds.includes(k)) || 'ok';
+    const fromAlerts = ['act', 'nodata', 'watch'].find((k) => kinds.includes(k)) || 'ok';
+    const fromNumbers = farm.worst(house);
+    return ORDER[fromNumbers] < ORDER[fromAlerts] ? fromNumbers : fromAlerts;
   }
+  const hasAlerts = (house) => window.CoopAlerts.openIn(house).length > 0;
+  const offNumbers = (house) => (farm.metrics(house)?.list || []).filter((m) => m.status === 'act' || m.status === 'watch');
   const ALL_GOOD = 'Birds are eating, drinking and moving normally.';
+
+  // One sentence for the problem: the alert's words, else the worst number.
+  function headline(house, s) {
+    if (s === 'ok') return 'All good.';
+    if (hasAlerts(house) && info(house).headline) return info(house).headline;
+    const off = offNumbers(house).sort((a, b) => (a.status === 'act' ? -1 : 1) - (b.status === 'act' ? -1 : 1));
+    return off[0]?.says || 'Something needs a look.';
+  }
 
   function icon(markup, className) {
     const span = el('span', className);
     span.innerHTML = markup; // constant SVG strings defined above
     return span;
+  }
+
+  function sourceMark(source) {
+    const [label, svg] = SOURCE[source];
+    const s = icon(svg, 'h-src');
+    s.title = label;
+    s.setAttribute('role', 'img');
+    s.setAttribute('aria-label', label);
+    return s;
   }
 
   function statusTag(s, word) {
@@ -80,56 +117,271 @@
     return stage;
   }
 
+  // Seven small bars, today last. Missing days are left as gaps.
+  function bars(series, status) {
+    const wrap = el('span', 'h-bars ' + (status || ''));
+    wrap.setAttribute('aria-hidden', 'true');
+    const vals = series.filter((v) => v != null);
+    const max = Math.max(...vals);
+    const min = Math.min(...vals, 0);
+    series.forEach((v, i) => {
+      const b = el('i', i === series.length - 1 ? 'today' : '');
+      if (v == null) b.classList.add('gap');
+      else b.style.height = `${Math.max(8, (100 * (v - min)) / (max - min || 1))}%`;
+      wrap.append(b);
+    });
+    return wrap;
+  }
+
   const sorted = () => [...cams.houses].sort((a, b) => ORDER[statusOf(a)] - ORDER[statusOf(b)]);
 
-  // ---------- houses.html: one card per house ----------
-  function renderList(list) {
-    $('house-count').textContent = `${cams.houses.length} houses, ${data.cameras.length} cameras`;
-    $('updated').textContent = `Pictures updated ${cams.clock()}`;
+  // ---------- houses.html: one row per house ----------
+  const SOURCE_OF = { birds: 'log', deaths: 'log', water: 'sensor', feed: 'log', heat: 'sensor', eggs: 'log', activity: 'camera' };
+  const COLUMNS = [
+    ['birds', 'Birds'],
+    ['deaths', 'Deaths'],
+    ['water', 'Water'],
+    ['feed', 'Feed'],
+    ['heat', 'Hottest'],
+    ['eggs', 'Eggs'],
+    ['activity', 'Moving'],
+  ];
+
+  function renderList(root) {
+    const houses = cams.houses;
+    const t = farm.totals(houses);
+    const needs = houses.filter((h) => statusOf(h) === 'act').length;
+    $('house-count').textContent = `${houses.length} houses, ${farm.fmt(t.alive)} birds`;
+    $('updated').textContent = `Updated ${cams.clock()}`;
+    const line = [`${needs ? `${needs} need${needs === 1 ? 's' : ''} action now` : 'Nothing needs action now'}`];
+    if (t.notLogged.length) line.push(`${t.notLogged.map(letter).join(', ')} not logged today`);
+    $('farm-line').textContent = line.join(' · ') + '.';
+
+    const cols = COLUMNS.filter(([k]) => k !== 'eggs' || t.layers);
+    const table = el('table', 'h-table');
+    const head = el('thead');
+    const hr = el('tr');
+    hr.append(el('th', '', 'House'));
+    cols.forEach(([k, label]) => {
+      const th = el('th');
+      th.append(el('span', '', label), sourceMark(SOURCE_OF[k]));
+      th.scope = 'col';
+      hr.append(th);
+    });
+    head.append(hr);
+    const body = el('tbody');
 
     sorted().forEach((house) => {
       const s = statusOf(house);
-      const i = info(house);
-      const li = el('li');
-      const card = el('a', 'h-card ' + s);
-      card.href = `house.html?h=${encodeURIComponent(letter(house))}`;
+      const m = farm.metrics(house);
+      const tr = el('tr', 'h-row ' + s);
+      const th = el('th', 'h-who');
+      th.scope = 'row';
+      const a = el('a', 'h-link');
+      a.href = `house.html?h=${encodeURIComponent(letter(house))}`;
+      const mark = el('span', 'h-mark', letter(house));
+      mark.setAttribute('aria-hidden', 'true');
+      const words = el('span', 'h-words');
+      words.append(
+        el('span', 'h-house-name', house),
+        el('span', 'h-flock', `${farm.kindText(m.flock)}, ${farm.ageText(m.flock)}`),
+        statusTag(s),
+        el('span', 'h-problem', headline(house, s)),
+      );
+      a.append(mark, words, icon(CHEVRON, 'h-chev'));
+      th.append(a);
+      tr.append(th);
 
-      const body = el('div', 'h-body');
-      const pics = el('div', 'h-pics');
-      cams.camerasIn(house).slice(0, 2).forEach((cam) => {
-        const fig = el('div', 'h-pic');
-        fig.append(picture(cam));
-        if (!cam.offline) fig.append(el('span', 'h-cam-name', cam.name)); // the offline panel names it already
-        pics.append(fig);
+      cols.forEach(([k, label]) => {
+        const x = m.get(k);
+        const td = el('td', 'h-m ' + (x ? x.status : 'none'));
+        td.dataset.label = label;
+        if (!x) {
+          td.append(el('span', 'h-v', '–'));
+        } else {
+          const v = el('span', 'h-v');
+          if (x.status === 'act' || x.status === 'watch') v.append(icon(ICON[x.status], 'h-icon'));
+          v.append(document.createTextNode(x.value));
+          td.append(v, el('span', 'h-c', x.compare));
+        }
+        tr.append(td);
       });
-
-      const text = el('p', 'h-problem', s === 'ok' ? 'All good.' : i.headline);
-      const sub = s === 'ok' ? ALL_GOOD : i.note || (s === 'act' && i.since ? `Since ${i.since}.` : '');
-      if (sub) text.append(el('span', '', sub));
-
-      const label = { act: 'See the problem and what to do', nodata: 'See what to do' }[s] || `Open ${house}`;
-      const open = el('span', 'h-open', label);
-      open.append(icon(CHEVRON, 'h-chev'));
-
-      body.append(pics, text, open);
-      card.append(board(house, s, 'h2'), body);
-      li.append(card);
-      list.append(li);
+      body.append(tr);
     });
+
+    table.append(head, body);
+    root.append(table);
   }
 
   // ---------- house.html: one house ----------
+  function stepper(label, value, step, id) {
+    const wrap = el('div', 'h-field');
+    const lab = el('label', '', label);
+    lab.htmlFor = id;
+    const row = el('div', 'h-stepper');
+    const input = el('input');
+    Object.assign(input, { type: 'number', id, min: 0, step, value, inputMode: step < 1 ? 'decimal' : 'numeric' });
+    const minus = el('button', '', '−');
+    const plus = el('button', '', '+');
+    minus.type = plus.type = 'button';
+    minus.setAttribute('aria-label', `Less ${label.toLowerCase()}`);
+    plus.setAttribute('aria-label', `More ${label.toLowerCase()}`);
+    const nudge = (d) => {
+      input.value = String(Math.max(0, Math.round(((Number(input.value) || 0) + d) * 10) / 10));
+    };
+    minus.addEventListener('click', () => nudge(-step));
+    plus.addEventListener('click', () => nudge(step));
+    row.append(minus, input, plus);
+    wrap.append(lab, row);
+    return { wrap, input };
+  }
+
+  function logSection(house, m, rerender) {
+    const f = m.flock;
+    const last = f.deaths.length - 1;
+    const sec = el('section', 'h-log');
+    sec.setAttribute('aria-labelledby', 'log-title');
+    const h = el('h2', 'h-sec', 'Today’s log');
+    h.id = 'log-title';
+    const status = el('p', 'h-log-who', f.logged ? `Logged by ${f.logged.by} at ${f.logged.at}.` : 'Not logged yet today.');
+    const form = el('form', 'h-form');
+    form.noValidate = true; // logged values like 3.1 bags aren't on the half-bag steps
+    form.hidden = Boolean(f.logged);
+    const deaths = stepper('Dead birds', f.deaths[last] ?? 0, 1, 'log-deaths');
+    const feed = stepper('Feed used (50 kg bags)', f.feed[last] ?? 0, 0.5, 'log-feed');
+    form.append(deaths.wrap, feed.wrap);
+    let crates;
+    let loose;
+    if (f.eggs) {
+      const e = f.eggs[last] ?? 0;
+      crates = stepper('Eggs: full crates', Math.floor(e / farm.CRATE), 1, 'log-crates');
+      loose = stepper('Eggs: loose', e % farm.CRATE, 1, 'log-loose');
+      form.append(crates.wrap, loose.wrap);
+    }
+    const save = el('button', 'btn main', 'Save today’s log');
+    save.type = 'submit';
+    form.append(save);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const n = (i) => Math.max(0, Number(i.value) || 0);
+      farm.save(house, {
+        deaths: Math.round(n(deaths.input)),
+        feed: n(feed.input),
+        eggs: f.eggs ? Math.round(n(crates.input)) * farm.CRATE + Math.round(n(loose.input)) : undefined,
+      });
+      toast(`${house}: today’s log saved.`);
+      rerender();
+    });
+    sec.append(h, status);
+    if (f.logged) {
+      const edit = el('button', 'btn plain small', 'Change');
+      edit.type = 'button';
+      edit.addEventListener('click', () => {
+        form.hidden = false;
+        edit.hidden = true;
+        deaths.input.focus();
+      });
+      status.append(' ', edit);
+    }
+    sec.append(form);
+    return sec;
+  }
+
+  function weekTable(m) {
+    const f = m.flock;
+    const n = f.deaths.length;
+    const sec = el('section', 'h-week');
+    sec.setAttribute('aria-labelledby', 'week-title');
+    const h = el('h2', 'h-sec', 'Last 7 days');
+    h.id = 'week-title';
+    const table = el('table', 'h-days');
+    const cols = [['Day'], ['Dead', 'deaths'], ['Water L', 'water'], ['Feed bags', 'feed'], ['Max °C', 'tMax']];
+    if (f.eggs) cols.push(['Eggs', 'eggs']);
+    const hr = el('tr');
+    cols.forEach(([label]) => {
+      const th = el('th', '', label);
+      th.scope = 'col';
+      hr.append(th);
+    });
+    const head = el('thead');
+    head.append(hr);
+    const body = el('tbody');
+    const day = (i) => {
+      const back = n - 1 - i;
+      if (back === 0) return 'Today';
+      if (back === 1) return 'Yesterday';
+      const d = new Date();
+      d.setDate(d.getDate() - back);
+      return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' });
+    };
+    for (let i = n - 1; i >= 0; i--) {
+      const tr = el('tr');
+      const th = el('th', '', day(i));
+      th.scope = 'row';
+      tr.append(th);
+      cols.slice(1).forEach(([, k]) => {
+        const v = f[k][i];
+        const shown = k === 'eggs' ? farm.eggText(v) : v % 1 ? v.toFixed(1) : farm.fmt(v);
+        const td = el('td', v == null ? 'none' : '', v == null ? '–' : shown);
+        if (v == null) td.title = 'Not logged';
+        tr.append(td);
+      });
+      body.append(tr);
+    }
+    table.append(head, body);
+    sec.append(h, table);
+    if (f.deaths[n - 1] == null) sec.append(el('p', 'h-key', '– means not logged yet.'));
+    return sec;
+  }
+
+  function scorecard(house, m) {
+    const sec = el('section', 'h-score');
+    sec.setAttribute('aria-labelledby', 'score-title');
+    const h = el('h2', 'h-sec', `${house} today`);
+    h.id = 'score-title';
+    const grid = el('div', 'h-tiles');
+    m.list.forEach((x) => {
+      const tile = el('div', 'h-tile ' + x.status);
+      const top = el('div', 'h-tile-top');
+      top.append(el('span', 'h-tile-label', x.label), sourceMark(x.source));
+      const v = el('div', 'h-v');
+      if (x.status === 'act' || x.status === 'watch') v.append(icon(ICON[x.status], 'h-icon'));
+      v.append(document.createTextNode(x.value));
+      tile.append(top, v, el('div', 'h-c', x.compare));
+      if (x.series) tile.append(bars(x.series, x.status));
+      grid.append(tile);
+    });
+    const key = el('p', 'h-key');
+    key.append('Bars: last 7 days, today on the right. ');
+    Object.entries(SOURCE).forEach(([k, [label]]) => {
+      const item = el('span');
+      item.append(sourceMark(k), document.createTextNode(label.replace(/^From the /, '').replace(/^Logged by hand/, 'logged by hand')));
+      key.append(item);
+    });
+    sec.append(h, grid, key);
+    return sec;
+  }
+
   function renderHouse(root) {
     const wanted = new URLSearchParams(window.location.search).get('h');
     const house = cams.houses.find((h) => letter(h) === wanted) || sorted()[0];
+    const rerender = () => {
+      root.textContent = '';
+      renderHouse(root);
+    };
     const s = statusOf(house);
     const i = info(house);
+    const m = farm.metrics(house);
     document.title = `${house} | CoopHero`;
 
     const article = el('article', 'h-house ' + s);
     article.setAttribute('aria-labelledby', 'house-title');
     const b = board(house, s, 'h1');
     b.querySelector('h1').id = 'house-title';
+    if (m) {
+      const f = m.flock;
+      b.querySelector('.h-name').append(el('p', 'h-flockline', `${farm.kindText(f)} (${f.breed}), ${farm.ageText(f)}. ${farm.fmt(m.alive)} of ${farm.fmt(f.placed)} birds alive.`));
+    }
 
     // Camera view with a switch between the house's cameras.
     const camsHere = cams.camerasIn(house);
@@ -138,6 +390,7 @@
     const holder = el('div');
     const watch = el('a', 'btn plain');
     watch.append(icon(VIDEO, 'btn-icon'), document.createTextNode('Watch live'));
+    const switcher = el('div', 'h-switch');
     function showCam(cam) {
       cur = cam;
       holder.textContent = '';
@@ -145,7 +398,6 @@
       watch.href = `live.html?cam=${encodeURIComponent(cam.offline ? live(cam.id)[0]?.id || cam.id : cam.id)}`;
       switcher.querySelectorAll('button').forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.cam === cam.id)));
     }
-    const switcher = el('div', 'h-switch');
     switcher.setAttribute('role', 'group');
     switcher.setAttribute('aria-label', 'Camera');
     camsHere.forEach((cam) => {
@@ -164,26 +416,30 @@
       side.append(el('h2', 'h-sec', 'All good'), el('p', 'h-what', ALL_GOOD));
     } else {
       const wrong = el('section');
-      wrong.append(el('h2', 'h-sec', 'What’s wrong'), el('p', 'h-what', i.detail || i.headline));
-      if (i.since) wrong.append(el('p', 'h-since', `Started ${i.since} today.`));
+      const alertText = hasAlerts(house) ? i.detail || i.headline : '';
+      const numberText = offNumbers(house).map((x) => x.says).filter((t) => t && !alertText.includes(t.slice(0, 20)));
+      wrong.append(el('h2', 'h-sec', 'What’s wrong'));
+      if (alertText) wrong.append(el('p', 'h-what', alertText));
+      if (!alertText && numberText.length) wrong.append(el('p', 'h-what', numberText.join(' ')));
+      if (hasAlerts(house) && i.since) wrong.append(el('p', 'h-since', `Started ${i.since} today.`));
       side.append(wrong);
-      if (i.steps?.length) {
+      const steps = hasAlerts(house) && i.steps?.length ? i.steps : offNumbers(house).map((x) => STEP[x.key]).filter(Boolean);
+      if (steps.length) {
         const todo = el('section', 'h-steps');
         const ol = el('ol', 'h-todo');
-        i.steps.forEach((step) => ol.append(el('li', '', step)));
+        steps.forEach((step) => ol.append(el('li', '', step)));
         todo.append(el('h2', 'h-sec', 'What to do'), ol);
         side.append(todo);
       }
     }
     const acts = el('div', 'h-acts');
-    if (s !== 'ok') {
+    if (hasAlerts(house)) {
       const fix = el('button', s === 'act' ? 'btn urgent' : 'btn plain', 'Mark as fixed');
       fix.type = 'button';
       fix.addEventListener('click', () => {
         window.CoopAlerts.openIn(house).forEach((a) => window.CoopAlerts.fix(a.id));
         toast(`${house} marked as fixed.`);
-        root.textContent = '';
-        renderHouse(root);
+        rerender();
       });
       acts.append(fix);
     }
@@ -193,30 +449,12 @@
     const main = el('div', 'h-main');
     main.append(view, side);
 
-    // Today in this house: plain facts, the off ones marked.
-    const today = el('section', 'h-today');
-    today.setAttribute('aria-labelledby', 'today-title');
-    const h = el('h2', 'h-sec', `${house} today`);
-    h.id = 'today-title';
-    const dl = el('dl', 'h-facts');
-    const fact = (label, value, status, extra) => {
-      const row = el('div', status || '');
-      const dd = el('dd');
-      if (status) dd.append(icon(ICON[status], 'h-icon'));
-      dd.append(el('span', '', value));
-      if (extra) dd.append(extra);
-      row.append(el('dt', '', label), dd);
-      dl.append(row);
-    };
-    (i.today || []).forEach((f) => fact(f.label, f.value, f.status));
-    if (i.birds) fact('Birds', `${i.birds}, day ${i.day} of ${i.days}`);
-    const log = el('button', 'btn main small', 'Log today');
-    log.type = 'button';
-    log.addEventListener('click', () => toast('Logging water and feed is coming soon.'));
-    fact('Water and feed', 'Not logged today', null, log);
-    today.append(h, dl);
-
-    article.append(b, main, today);
+    article.append(b, main);
+    if (m) {
+      const more = el('div', 'h-more');
+      more.append(logSection(house, m, rerender), weekTable(m));
+      article.append(scorecard(house, m), more);
+    }
     root.append(article);
     showCam(cur);
   }
@@ -224,6 +462,6 @@
   // Shared with the Alerts pages.
   window.CoopHouseUI = { ICON, CHEVRON, VIDEO, icon, statusTag, board, letter, statusOf };
 
-  if ($('house-list')) renderList($('house-list'));
+  if ($('house-table')) renderList($('house-table'));
   if ($('house')) renderHouse($('house'));
 })();

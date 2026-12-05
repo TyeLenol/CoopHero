@@ -95,7 +95,7 @@ window.COOPHERO_DEMO = {
   ],
 
   stats: [
-    { label: 'Birds tracked', value: '1,248', note: 'Across 8 cameras', trend: 'good' },
+    { label: 'Birds seen by cameras', value: '1,248', note: 'Across 8 cameras', trend: 'good' },
     { label: 'Open alerts', value: '3', note: '1 high since 14:30', trend: 'bad' },
     { label: 'Flock activity', value: '86%', note: '+2% vs yesterday', trend: 'good' },
     { label: 'Avg response time', value: '12m', note: '4m faster than last week', trend: 'good' },
@@ -110,30 +110,68 @@ window.COOPHERO_DEMO = {
     { name: 'House C', activity: 93, status: 'ok', note: 'No alerts' },
     { name: 'House D', activity: 91, status: 'ok', note: 'No alerts' },
   ],
+  // Each house's flock and its last 7 days, oldest first (the last entry is
+  // today). deaths, feed (50 kg bags) and eggs come from the attendant's
+  // daily log: null = not logged yet. water (litres), tMax (deg C) and hot
+  // (hours above 30 deg C) come from the house sensor. activity is the
+  // camera's movement today vs this house's normal for the hour, in %.
+  // deadBefore: deaths before these 7 days. See farm.js for what is normal.
+  flocks: {
+    'House A': {
+      type: 'broiler', breed: 'Cobb 500', placed: 1500, deadBefore: 12, day: 24, days: 42,
+      deaths: [1, 0, 1, 1, 0, 1, 4],
+      feed: [3.5, 3.6, 3.7, 3.8, 3.9, 4, 3.1],
+      water: [292, 300, 306, 314, 318, 324, 228],
+      tMax: [31, 30, 32, 31, 31, 32, 34],
+      hot: [2, 0, 3, 2, 2, 3, 6],
+      activity: -35,
+      logged: { by: 'Kofi', at: '07:40' },
+    },
+    'House B': {
+      type: 'broiler', breed: 'Cobb 500', placed: 1500, deadBefore: 15, day: 24, days: 42,
+      deaths: [1, 1, 0, 1, 0, 1, 1],
+      feed: [3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.9],
+      water: [288, 296, 302, 310, 316, 320, 326],
+      tMax: [30, 30, 31, 30, 31, 31, 31],
+      hot: [0, 0, 1, 0, 1, 1, 1],
+      activity: -6,
+      logged: { by: 'Kofi', at: '07:55' },
+    },
+    'House C': {
+      type: 'broiler', breed: 'Cobb 500', placed: 1500, deadBefore: 9, day: 10, days: 42,
+      deaths: [3, 2, 1, 1, 0, 1, null],
+      feed: [0.9, 1, 1.1, 1.2, 1.3, 1.4, null],
+      water: [96, 104, 112, 120, 128, 136, 141],
+      tMax: [31, 31, 32, 31, 30, 31, 31],
+      hot: [1, 1, 2, 1, 0, 1, 1],
+      activity: 2,
+      logged: null,
+    },
+    'House D': {
+      type: 'layer', breed: 'Hy-Line Brown', placed: 1200, deadBefore: 9, week: 31,
+      deaths: [0, 0, 1, 0, 0, 0, 0],
+      feed: [2.8, 2.8, 2.8, 2.7, 2.8, 2.8, 2.8],
+      eggs: [1118, 1124, 1121, 1115, 1126, 1120, 1124],
+      water: [262, 258, 266, 260, 264, 262, 268],
+      tMax: [30, 30, 31, 30, 30, 31, 30],
+      hot: [0, 0, 1, 0, 0, 1, 0],
+      activity: 1,
+      logged: { by: 'Ama', at: '08:10' },
+    },
+  },
+
   // Per-house details for the Houses pages. The status itself is worked out
   // from the cameras (see houses.js); this holds the words around it.
   houseInfo: {
     'House A': {
-      birds: 313,
-      day: 24,
-      days: 42,
       since: '08:30',
       camera: 'A2',
       bird: 18,
-      headline: 'One bird hasn’t moved for 2 hours, and the others are moving much less than normal.',
-      detail: 'One bird hasn’t moved for 2 hours (marked in red on the camera). The other birds are moving much less than normal for this time of day.',
+      headline: 'Birds are drinking and moving much less than normal, and 4 died today.',
+      detail: 'The birds drank 30% less water than usual and are moving much less than normal for this time of day. 4 birds died today, and one bird hasn’t moved for 2 hours (marked in red on the camera). It reached 34 °C. This often means the drinkers aren’t working or the house is too hot.',
       steps: ['Check the drinkers have water.', 'Check it isn’t too hot. Open the curtains if it is.', 'Look at the bird marked in red. Remove it if it is dead.'],
-      today: [
-        { label: 'Moving', value: 'Much less than normal', status: 'act' },
-        { label: 'Eating', value: 'A bit less at the back feeders', status: 'watch' },
-        { label: 'Bunching together', value: 'None', status: 'ok' },
-        { label: 'Dead birds seen by camera', value: '1 today', status: 'act' },
-      ],
     },
     'House B': {
-      birds: 298,
-      day: 24,
-      days: 42,
       since: '09:55',
       camera: 'B1',
       bird: 51,
@@ -141,41 +179,17 @@ window.COOPHERO_DEMO = {
       note: 'Could be cold air. Keep an eye on it.',
       detail: 'Three birds have stayed bunched together by the west wall for 40 minutes (marked in yellow on the camera).',
       steps: ['Check for cold air coming in by the west wall.', 'Check the brooder or heater in that corner is working.'],
-      today: [
-        { label: 'Moving', value: 'Normal', status: 'ok' },
-        { label: 'Eating', value: 'Normal', status: 'ok' },
-        { label: 'Bunching together', value: 'By the west wall, 40 min', status: 'watch' },
-        { label: 'Dead birds seen by camera', value: 'None', status: 'ok' },
-      ],
     },
     'House C': {
-      birds: 305,
-      day: 24,
-      days: 42,
       since: '07:55',
       headline: 'Camera 2 stopped sending pictures.',
       note: 'Half of House C isn’t being watched since 07:55.',
       detail: 'Camera 2 hasn’t sent a picture since 07:55, so half of House C isn’t being watched. The birds Camera 1 can see look normal.',
       steps: ['Check the camera’s plug and power.', 'Check the Wi‑Fi box is switched on.'],
-      today: [
-        { label: 'Moving', value: 'Normal (Camera 1 only)', status: 'ok' },
-        { label: 'Eating', value: 'Normal (Camera 1 only)', status: 'ok' },
-        { label: 'Bunching together', value: 'None', status: 'ok' },
-        { label: 'Dead birds seen by camera', value: 'None', status: 'ok' },
-      ],
     },
     'House D': {
-      birds: 332,
-      day: 24,
-      days: 42,
       headline: 'All good.',
       note: 'Birds are eating, drinking and moving normally.',
-      today: [
-        { label: 'Moving', value: 'Normal', status: 'ok' },
-        { label: 'Eating', value: 'Normal', status: 'ok' },
-        { label: 'Bunching together', value: 'None', status: 'ok' },
-        { label: 'Dead birds seen by camera', value: 'None', status: 'ok' },
-      ],
     },
   },
 };

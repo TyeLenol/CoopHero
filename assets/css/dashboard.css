@@ -612,6 +612,33 @@ button {
   border-color: var(--alert);
 }
 
+/* ---------- Farm today ---------- */
+.farm-today {
+  margin-bottom: 18px;
+}
+
+.farm-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.farm-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.stats.farm-stats {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  font-variant-numeric: tabular-nums;
+}
+
+.farm-stats .value {
+  font-weight: 500;
+}
+
 /* ---------- Data view ---------- */
 .stats {
   display: grid;

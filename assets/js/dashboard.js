@@ -124,6 +124,27 @@
     });
   }
 
+  // ---------- Farm today: the houses' numbers added up ----------
+  function renderFarm() {
+    const farm = window.CoopFarm;
+    const t = farm.totals(cams.houses);
+    const missing = t.notLogged.length ? `${t.notLogged.join(', ')} not logged yet` : 'All houses logged';
+    const tiles = [
+      ['Birds alive', farm.fmt(t.alive), `of ${farm.fmt(t.placed)} placed, ${t.houses} houses`, ''],
+      ['Deaths today', farm.fmt(t.deaths), missing, t.notLogged.length ? 'bad' : ''],
+      ['Water today', `${farm.fmt(t.water)} L`, 'From the house sensors', ''],
+      ['Feed today', `${t.feed} bags`, missing, t.notLogged.length ? 'bad' : ''],
+    ];
+    if (t.layers) tiles.push(['Eggs today', farm.eggText(t.eggs), 'Crates of 30', '']);
+    const wrap = $('farm-stats');
+    wrap.textContent = '';
+    tiles.forEach(([label, value, note, tone]) => {
+      const card = el('div', 'stat');
+      card.append(el('div', 'label', label), el('div', 'value', value), el('div', 'note ' + tone, note));
+      wrap.append(card);
+    });
+  }
+
   // ---------- Data view ----------
   function renderStats() {
     const wrap = $('stats');
@@ -194,6 +215,7 @@
 
   showCamera(picker.get());
   renderAlerts();
+  renderFarm();
   renderStats();
   renderChart();
   renderHouses();
